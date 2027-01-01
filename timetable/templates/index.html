@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -126,6 +127,77 @@
     }
     .btn-nav-accent:hover { background: var(--ntub-lavender-light); }
 
+    /* 首頁雙圖主視覺區塊 */
+    .home-banner {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(26, 54, 93, 0.08);
+    }
+    .home-logo-bar {
+      padding: 16px 24px;
+      background: #fff;
+      border-bottom: 2px solid var(--ntub-lavender-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .home-logo-bar img {
+      max-height: 76px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .ntub-hero {
+      position: relative;
+      height: 250px;
+      background: linear-gradient(135deg, var(--ntub-navy) 0%, #4c1d95 100%);
+      overflow: hidden;
+    }
+    .ntub-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 45%;
+      display: block;
+    }
+    .ntub-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(16, 36, 64, 0.78) 0%, rgba(26, 54, 93, 0.35) 55%, rgba(109, 40, 217, 0.15) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px 32px;
+      color: #fff;
+    }
+    .ntub-hero-tag {
+      display: inline-block;
+      background: var(--ntub-lavender);
+      color: var(--ntub-navy-dark);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      width: fit-content;
+      margin-bottom: 8px;
+    }
+    .ntub-hero-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0 0 4px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+    .ntub-hero-sub {
+      font-size: 14px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+
     /* 主內容區 */
     main {
       max-width: 1200px;
@@ -177,7 +249,7 @@
     }
     .auth-wrap {
       max-width: 440px;
-      margin: 30px auto;
+      margin: 0 auto;
     }
     .form-group { margin-bottom: 14px; }
     .form-group label {
@@ -277,6 +349,10 @@
     }
     @media (max-width: 768px) {
       .filter-bar { grid-template-columns: 1fr; }
+      .home-logo-bar img { max-height: 54px; }
+      .ntub-hero { height: 180px; }
+      .ntub-hero-overlay { padding: 16px 20px; }
+      .ntub-hero-title { font-size: 20px; }
     }
 
     /* 表格 */
@@ -383,7 +459,7 @@
     }
     .info-label { width: 110px; font-weight: 700; color: var(--ntub-navy); }
 
-    /* 聯絡電話與今日瀏覽次數區塊（與課表格式一致） */
+    /* 聯絡電話區塊 */
     .info-footer-section {
       max-width: 1200px;
       width: 100%;
@@ -587,7 +663,6 @@
       border-top: 1px solid var(--border);
       background: #fff;
     }
-    .hidden { display: none !important; }
 
     /* 列印專用樣式 */
     @media print {
@@ -599,7 +674,8 @@
       .modal-backdrop,
       .no-print,
       .alert,
-      .cell-actions {
+      .cell-actions,
+      .home-banner {
         display: none !important;
       }
       body {
@@ -649,7 +725,7 @@
     <div id="app"></div>
   </main>
 
-  <!-- 聯絡電話區塊（格式與課表一致） -->
+  <!-- 聯絡電話區塊 -->
   <section class="info-footer-section">
     <div class="contact-card">
       <div class="contact-header">
@@ -730,7 +806,6 @@
     const STORAGE_DATA = "ntub_user_data_v1";
     const STORAGE_DAILY_VIEWS = "ntub_daily_views_v1";
 
-    // 指定之 7 個課表時段
     const SLOTS = [
       { period: 1, label: "08:10-09:00" },
       { period: 2, label: "09:10-10:00" },
@@ -764,6 +839,24 @@
 
     let currentPage = "login";
     let activeCourseForAI = null;
+
+    function ntubBannerHTML() {
+      return `
+        <div class="home-banner">
+          <div class="home-logo-bar">
+            <img src="{% static 'images.jpg' %}" alt="國立臺北商業大學校徽與校名" />
+          </div>
+          <div class="ntub-hero">
+            <img src="{% static 'linkdet_3644_8968197_32984.jpg' %}" alt="國立臺北商業大學校園" />
+            <div class="ntub-hero-overlay">
+              <span class="ntub-hero-tag">NTUB 115-1</span>
+              <h2 class="ntub-hero-title">智慧選課系統</h2>
+              <p class="ntub-hero-sub">結合 AI 課程介紹與助教問答，輕鬆規劃每學期課表</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
     function updateDailyViews() {
       const today = new Date().toISOString().slice(0, 10);
@@ -896,6 +989,7 @@
 
     function renderLogin(app) {
       app.innerHTML = `
+        ${ntubBannerHTML()}
         <div class="auth-wrap">
           <h1 class="page-title">登入</h1>
           <p class="page-sub">請輸入帳號與密碼以使用國立臺北商業大學選課系統。</p>
@@ -938,6 +1032,7 @@
 
     function renderRegister(app) {
       app.innerHTML = `
+        ${ntubBannerHTML()}
         <div class="auth-wrap">
           <h1 class="page-title">註冊</h1>
           <p class="page-sub">建立學生帳號，填寫學號後即可開始選課。</p>
