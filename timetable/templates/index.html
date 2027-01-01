@@ -9,8 +9,9 @@
       --ntub-navy: #1a365d;
       --ntub-navy-dark: #102440;
       --ntub-blue: #2b4c7e;
-      --ntub-gold: #d69e2e;
-      --ntub-gold-light: #ecc94b;
+      --ntub-lavender: #c4b5fd;
+      --ntub-lavender-light: #ddd6fe;
+      --ntub-lavender-dark: #6d28d9;
       --bg: #f4f6f9;
       --card: #ffffff;
       --text: #1f2937;
@@ -39,7 +40,7 @@
     header {
       background: var(--ntub-navy);
       color: #fff;
-      border-bottom: 3px solid var(--ntub-gold);
+      border-bottom: 3px solid var(--ntub-lavender);
       position: sticky;
       top: 0;
       z-index: 100;
@@ -70,7 +71,7 @@
       white-space: nowrap;
     }
     .brand-badge {
-      background: var(--ntub-gold);
+      background: var(--ntub-lavender);
       color: var(--ntub-navy-dark);
       font-weight: 800;
       font-size: 12px;
@@ -117,21 +118,29 @@
       transition: background 0.15s;
     }
     .btn-nav:hover { background: rgba(255, 255, 255, 0.15); }
-    .btn-nav-gold {
-      background: var(--ntub-gold);
+    .btn-nav-accent {
+      background: var(--ntub-lavender);
       color: var(--ntub-navy-dark);
-      border-color: var(--ntub-gold);
+      border-color: var(--ntub-lavender);
       font-weight: 700;
     }
-    .btn-nav-gold:hover { background: var(--ntub-gold-light); }
+    .btn-nav-accent:hover { background: var(--ntub-lavender-light); }
 
     /* 主內容區 */
     main {
       max-width: 1200px;
       width: 100%;
       margin: 24px auto;
-      padding: 0 20px 60px;
+      padding: 0 20px 48px;
       flex: 1;
+    }
+    .page-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
     }
     .page-title {
       font-size: 24px;
@@ -156,7 +165,7 @@
     .alert.show { display: block; }
     .alert-success { background: var(--success-bg); color: #166534; border: 1px solid #bbf7d0; }
     .alert-error { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
-    .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .alert-info { background: #ede9fe; color: #4c1d95; border: 1px solid #ddd6fe; }
 
     /* 卡片與表單 */
     .card {
@@ -190,7 +199,7 @@
     .form-control:focus {
       outline: none;
       border-color: var(--ntub-navy);
-      box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.12);
+      box-shadow: 0 0 0 3px rgba(196, 181, 253, 0.35);
     }
     .pw-rules {
       margin: 6px 0 0;
@@ -207,19 +216,27 @@
       border: 1px solid transparent;
       font-family: inherit;
       transition: opacity 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--ntub-navy); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--ntub-blue); }
+    .btn-lavender {
+      background: var(--ntub-lavender);
+      color: var(--ntub-navy-dark);
+      border-color: #a78bfa;
+    }
+    .btn-lavender:hover:not(:disabled) { background: var(--ntub-lavender-light); }
     .btn-outline { background: #fff; border-color: #d1d5db; color: var(--text); }
     .btn-outline:hover:not(:disabled) { background: #f9fafb; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
     .btn-warning { background: #fff; border-color: var(--warning); color: var(--warning); }
     .btn-ai {
-      background: #f0f4ff;
-      color: var(--ntub-navy);
-      border: 1px solid #c7d2fe;
+      background: #f5f3ff;
+      color: var(--ntub-lavender-dark);
+      border: 1px solid var(--ntub-lavender);
       font-size: 12px;
       padding: 4px 9px;
       border-radius: 999px;
@@ -230,7 +247,7 @@
       align-items: center;
       gap: 4px;
     }
-    .btn-ai:hover { background: #e0e7ff; }
+    .btn-ai:hover { background: #ede9fe; }
     .btn-block { width: 100%; }
     .auth-footer {
       text-align: center;
@@ -257,7 +274,6 @@
       grid-template-columns: 180px 1fr 180px auto;
       gap: 12px;
       align-items: end;
-      margin-bottom: 14px;
     }
     @media (max-width: 768px) {
       .filter-bar { grid-template-columns: 1fr; }
@@ -292,7 +308,9 @@
     .course-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
     .time-pill {
       display: inline-block;
-      background: #f1f5f9;
+      background: #f5f3ff;
+      color: var(--ntub-navy);
+      border: 1px solid var(--ntub-lavender-light);
       padding: 2px 7px;
       border-radius: 4px;
       font-size: 12px;
@@ -310,7 +328,7 @@
     .badge-green { background: var(--success-bg); color: #166534; }
     .badge-gray { background: #e5e7eb; color: #374151; }
     .badge-yellow { background: var(--warning-bg); color: #92400e; }
-    .badge-red { background: var(--danger-bg); color: #991b1b; }
+    .badge-lavender { background: #ede9fe; color: #5b21b6; }
     .status-note { font-size: 11.5px; color: var(--danger); margin-top: 4px; }
 
     /* 我的課表 */
@@ -320,11 +338,25 @@
       padding: 8px;
       vertical-align: middle;
     }
-    .timetable-grid td { height: 70px; width: 17%; }
-    .timetable-grid .slot-col { width: 110px; background: #f8fafc; font-weight: 600; font-size: 12.5px; }
+    .timetable-grid td { height: 64px; width: 17%; }
+    .timetable-grid .slot-col {
+      width: 125px;
+      background: #f8fafc;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--ntub-navy);
+      white-space: nowrap;
+    }
+    .slot-period {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      display: block;
+      margin-top: 2px;
+    }
     .course-cell {
-      background: #eef2ff;
-      border: 1px solid #c7d2fe;
+      background: #f5f3ff;
+      border: 1px solid var(--ntub-lavender-light);
       border-left: 3px solid var(--ntub-navy);
       border-radius: 6px;
       padding: 6px;
@@ -332,7 +364,7 @@
       text-align: left;
     }
     .course-cell strong { color: var(--ntub-navy); display: block; margin-bottom: 2px; }
-    .cell-actions { margin-top: 5px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .cell-actions { margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; }
 
     /* 個人資料 */
     .profile-grid {
@@ -351,17 +383,86 @@
     }
     .info-label { width: 110px; font-weight: 700; color: var(--ntub-navy); }
 
+    /* 聯絡電話與今日瀏覽次數區塊（與課表格式一致） */
+    .info-footer-section {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto 24px;
+      padding: 0 20px;
+    }
+    .contact-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--ntub-lavender);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .contact-header {
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .contact-header-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ntub-navy);
+    }
+    .contact-header-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .contact-table th, .contact-table td {
+      padding: 10px 16px;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .contact-table th {
+      background: #f8fafc;
+      color: var(--ntub-navy);
+      width: 22%;
+    }
+    .contact-table td {
+      width: 28%;
+      color: var(--text);
+    }
+    .contact-table tr:last-child td,
+    .contact-table tr:last-child th { border-bottom: none; }
+
     /* 頁尾 */
     footer {
       background: var(--ntub-navy-dark);
-      color: rgba(255, 255, 255, 0.75);
+      color: rgba(255, 255, 255, 0.85);
       text-align: center;
       padding: 16px 20px;
       font-size: 12.5px;
-      border-top: 2px solid var(--ntub-gold);
+      border-top: 2px solid var(--ntub-lavender);
+    }
+    .footer-meta {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--ntub-lavender-light);
+      font-size: 12.5px;
+    }
+    .view-counter-pill {
+      background: rgba(196, 181, 253, 0.16);
+      border: 1px solid rgba(196, 181, 253, 0.45);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 600;
     }
 
-    /* AI 側邊欄 (課程介紹) */
+    /* AI 視窗 */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -391,7 +492,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid var(--ntub-gold);
+      border-bottom: 2px solid var(--ntub-lavender);
     }
     .modal-body {
       padding: 18px;
@@ -415,7 +516,7 @@
       z-index: 250;
       background: var(--ntub-navy);
       color: #fff;
-      border: 2px solid var(--ntub-gold);
+      border: 2px solid var(--ntub-lavender);
       border-radius: 999px;
       padding: 10px 16px;
       display: flex;
@@ -456,7 +557,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid var(--ntub-gold);
+      border-bottom: 2px solid var(--ntub-lavender);
       font-weight: 700;
       font-size: 14px;
     }
@@ -487,6 +588,46 @@
       background: #fff;
     }
     .hidden { display: none !important; }
+
+    /* 列印專用樣式 */
+    @media print {
+      header,
+      footer,
+      .info-footer-section,
+      .ai-fab,
+      .ai-chat-panel,
+      .modal-backdrop,
+      .no-print,
+      .alert,
+      .cell-actions {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      main {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .table-wrap {
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .timetable-grid th,
+      .timetable-grid td {
+        border: 1px solid #333 !important;
+        padding: 6px !important;
+        font-size: 12px !important;
+      }
+      .course-cell {
+        background: #f5f3ff !important;
+        border: 1px solid #999 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
   </style>
 </head>
 <body>
@@ -508,8 +649,43 @@
     <div id="app"></div>
   </main>
 
+  <!-- 聯絡電話區塊（格式與課表一致） -->
+  <section class="info-footer-section">
+    <div class="contact-card">
+      <div class="contact-header">
+        <span class="contact-header-title">日間學制｜學籍、成績、開課、排課、選課（教務行政組）</span>
+        <span class="contact-header-sub">使用本系統所取得之資訊，如有疑問，請向下表相關單位洽詢</span>
+      </div>
+      <table class="contact-table">
+        <tbody>
+          <tr>
+            <th>會資 / 商務（國貿）</th>
+            <td>分機 6034</td>
+            <th>財金 / 財稅</th>
+            <td>分機 6042</td>
+          </tr>
+          <tr>
+            <th>企管</th>
+            <td>分機 6045</td>
+            <th>資管</th>
+            <td>分機 6043</td>
+          </tr>
+          <tr>
+            <th>應外</th>
+            <td>分機 6618</td>
+            <th>研究所</th>
+            <td>分機 6039</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <footer>
-    國立臺北商業大學 National Taipei University of Business — 115 學年度第 1 學期選課系統
+    <div>國立臺北商業大學 National Taipei University of Business — 115 學年度第 1 學期選課系統</div>
+    <div class="footer-meta">
+      <span class="view-counter-pill" id="daily-views">今日瀏覽次數：1 次</span>
+    </div>
   </footer>
 
   <!-- 課程 AI 介紹視窗 -->
@@ -552,35 +728,55 @@
     const STORAGE_USERS = "ntub_users_v1";
     const STORAGE_SESSION = "ntub_session_v1";
     const STORAGE_DATA = "ntub_user_data_v1";
+    const STORAGE_DAILY_VIEWS = "ntub_daily_views_v1";
 
-    const COURSES = [
-      { code: "BA101", name: "管理學", dept: "企管系", credits: 3, teacher: "陳怡君", day: "週三", start: 9, end: 12, timeText: "09:10-12:00", room: "行政大樓 B201", enrolled: 5, capacity: 5, waitlist: 2, desc: "探討組織管理的基本概念，包括規劃、組織、領導與控制四大功能，並以企業案例討論管理決策與實務應用。", aiTip: "適合想建立商業思維與團隊管理基礎的同學，課堂討論多，平時出席與個案報告很重要。" },
-      { code: "BA102", name: "行銷管理", dept: "企管系", credits: 3, teacher: "陳怡君", day: "週五", start: 9, end: 12, timeText: "09:10-12:00", room: "行政大樓 B202", enrolled: 2, capacity: 60, waitlist: 0, desc: "介紹市場區隔、目標市場、定位與行銷組合，並透過案例分析擬定行銷策略。", aiTip: "會學到 STP 與 4P 等實用框架，期末通常有品牌企劃報告，很適合喜歡創意與企劃的人。" },
-      { code: "BA201", name: "組織行為", dept: "企管系", credits: 3, teacher: "黃正文", day: "週五", start: 13, end: 16, timeText: "13:10-16:00", room: "行政大樓 B203", enrolled: 1, capacity: 50, waitlist: 0, desc: "探討個人、團隊與組織層次的行為，涵蓋動機、領導、溝通與組織文化。", aiTip: "偏重心理與職場互動分析，未來想走人資、管理顧問或主管職的同學非常推薦。" },
-      { code: "EC101", name: "經濟學", dept: "國貿系", credits: 3, teacher: "許志明", day: "週四", start: 9, end: 12, timeText: "09:10-12:00", room: "行政大樓 E201", enrolled: 1, capacity: 60, waitlist: 0, desc: "介紹供需、市場均衡、消費者行為與總體經濟指標，培養經濟分析能力。", aiTip: "會用到基本的圖形與數學推導，建議每週把供需曲線練習一遍，考試會輕鬆很多。" },
-      { code: "FN101", name: "財務管理", dept: "財金系", credits: 3, teacher: "林志豪", day: "週四", start: 9, end: 12, timeText: "09:10-12:00", room: "行政大樓 C301", enrolled: 0, capacity: 50, waitlist: 0, desc: "介紹財務管理核心觀念，涵蓋財務報表分析、貨幣時間價值、資本預算與風險報酬。", aiTip: "理財與企業評估必備基礎，建議具備基礎會計概念會更容易上手。" },
-      { code: "FN102", name: "會計學（一）", dept: "會資系", credits: 3, teacher: "林志豪", day: "週一", start: 9, end: 12, timeText: "09:10-12:00", room: "行政大樓 C302", enrolled: 1, capacity: 60, waitlist: 0, desc: "從會計循環出發，學習分錄、過帳、試算表與財務報表編製，奠定會計基礎。", aiTip: "北商的核心基礎課，借貸法則只要前幾週打好底子，後面編製報表會非常有成就感。" },
-      { code: "FN201", name: "投資學", dept: "財金系", credits: 3, teacher: "蔡淑芬", day: "週三", start: 13, end: 16, timeText: "13:10-16:00", room: "行政大樓 C303", enrolled: 1, capacity: 45, waitlist: 0, desc: "介紹股票、債券與衍生性商品，學習風險報酬衡量、投資組合與資產配置。", aiTip: "想了解股票市場與資產配置邏輯必選，理論與實務案例並重。" },
-      { code: "IM101", name: "程式設計（一）", dept: "資管系", credits: 3, teacher: "王大明", day: "週一", start: 9, end: 12, timeText: "09:10-12:00", room: "承曦樓 A101", enrolled: 5, capacity: 5, waitlist: 2, desc: "從 Python 基礎語法出發，學習變數、流程控制、函式與檔案處理，適合無程式基礎的學生。", aiTip: "零基礎也能修，每週多敲程式碼練習除錯，對之後做數據分析或網站開發很有幫助。" },
-      { code: "IM102", name: "計算機概論", dept: "資管系", credits: 3, teacher: "王大明", day: "週一", start: 13, end: 16, timeText: "13:10-16:00", room: "承曦樓 A103", enrolled: 2, capacity: 55, waitlist: 0, desc: "介紹電腦硬體、作業系統、網路與資訊安全的基本概念，建立資訊科技素養。", aiTip: "內容廣而不深，非常適合作為資管與商管學生的資訊入門課。" },
-      { code: "IM201", name: "資料結構", dept: "資管系", credits: 3, teacher: "王大明", day: "週二", start: 9, end: 12, timeText: "09:10-12:00", room: "承曦樓 A102", enrolled: 3, capacity: 50, waitlist: 0, desc: "介紹陣列、鏈結串列、堆疊、佇列、樹與圖等資料結構，並分析演算法時間複雜度。", aiTip: "偏重邏輯思考，修完程式設計再來修會更順手，也是軟體工程師面試必考核心。" },
-      { code: "IM202", name: "資料庫管理", dept: "資管系", credits: 3, teacher: "王大明", day: "週二", start: 15, end: 18, timeText: "15:10-18:00", room: "承曦樓 A104", enrolled: 1, capacity: 45, waitlist: 0, desc: "學習關聯式資料庫設計、SQL 查詢、正規化與交易管理，並透過實作建立資料庫應用。", aiTip: "SQL 語法非常實用，不管做後端網站還是商業數據分析都會用到。" },
-      { code: "IM301", name: "網頁程式設計", dept: "資管系", credits: 3, teacher: "吳佳蓉", day: "週四", start: 13, end: 16, timeText: "13:10-16:00", room: "承曦樓 A105", enrolled: 1, capacity: 40, waitlist: 0, desc: "從 HTML、CSS 到 JavaScript 與後端整合，實作響應式網站與互動功能。", aiTip: "很有成就感的一門課，期末通常會有個人網站或專題作品可以放進履歷。" },
-      { code: "ST101", name: "統計學", dept: "財金系", credits: 3, teacher: "周文傑", day: "週二", start: 13, end: 16, timeText: "13:10-16:00", room: "行政大樓 C305", enrolled: 2, capacity: 55, waitlist: 0, desc: "介紹敘述統計、機率分配、區間估計與假設檢定，培養商業數據分析基礎。", aiTip: "商管必備工具課，配合 Excel 或 Python 實作會更容易理解檢定概念。" },
-      { code: "LA101", name: "商用英文", dept: "應外系", credits: 2, teacher: "李美玲", day: "週二", start: 13, end: 15, timeText: "13:10-15:00", room: "語言中心 D401", enrolled: 1, capacity: 30, waitlist: 0, desc: "以商用情境練習英語聽力與口說，包含簡報、會議、客戶溝通與書信往來。", aiTip: "口說練習機會多，對準備多益或未來外商面試很有幫助。" },
-      { code: "LA102", name: "日文（一）", dept: "應外系", credits: 2, teacher: "小林雅美", day: "週五", start: 10, end: 12, timeText: "10:10-12:00", room: "語言中心 D402", enrolled: 0, capacity: 30, waitlist: 0, desc: "從五十音與基礎文法開始，練習日常會話、聽力與簡單閱讀，建立日語基礎。", aiTip: "氣氛輕鬆、適合零基礎想學第二外語的同學，記熟五十音就能快速跟上。" },
-      { code: "LA201", name: "英文寫作", dept: "應外系", credits: 2, teacher: "李美玲", day: "週四", start: 15, end: 17, timeText: "15:10-17:00", room: "語言中心 D403", enrolled: 2, capacity: 30, waitlist: 0, desc: "練習段落結構、論證與商用書信寫作，強化英文表達與書面溝通能力。", aiTip: "老師會逐篇給修改回饋，很適合想精進英文報告與 Email 寫作技巧的同學。" }
+    // 指定之 7 個課表時段
+    const SLOTS = [
+      { period: 1, label: "08:10-09:00" },
+      { period: 2, label: "09:10-10:00" },
+      { period: 3, label: "10:10-11:00" },
+      { period: 4, label: "11:10-12:00" },
+      { period: 5, label: "13:30-14:20" },
+      { period: 6, label: "14:25-15:15" },
+      { period: 7, label: "15:25-16:15" }
     ];
 
     const DAYS = ["週一", "週二", "週三", "週四", "週五"];
-    const SLOTS = [
-      { label: "09:10-12:00", start: 9, end: 12 },
-      { label: "13:10-16:00", start: 13, end: 16 },
-      { label: "15:10-18:00", start: 15, end: 18 }
+
+    const COURSES = [
+      { code: "BA101", name: "管理學", dept: "企管系", credits: 3, teacher: "陳怡君", day: "週三", periods: [2, 3, 4], timeText: "09:10-12:00", room: "行政大樓 B201", enrolled: 5, capacity: 5, waitlist: 2, desc: "探討組織管理的基本概念，包括規劃、組織、領導與控制四大功能，並以企業案例討論管理決策與實務應用。", aiTip: "適合想建立商業思維與團隊管理基礎的同學，課堂討論多，平時出席與個案報告很重要。" },
+      { code: "BA102", name: "行銷管理", dept: "企管系", credits: 3, teacher: "陳怡君", day: "週五", periods: [2, 3, 4], timeText: "09:10-12:00", room: "行政大樓 B202", enrolled: 2, capacity: 60, waitlist: 0, desc: "介紹市場區隔、目標市場、定位與行銷組合，並透過案例分析擬定行銷策略。", aiTip: "會學到 STP 與 4P 等實用框架，期末通常有品牌企劃報告，很適合喜歡創意與企劃的人。" },
+      { code: "BA201", name: "組織行為", dept: "企管系", credits: 3, teacher: "黃正文", day: "週五", periods: [5, 6, 7], timeText: "13:30-16:15", room: "行政大樓 B203", enrolled: 1, capacity: 50, waitlist: 0, desc: "探討個人、團隊與組織層次的行為，涵蓋動機、領導、溝通與組織文化。", aiTip: "偏重心理與職場互動分析，未來想走人資、管理顧問或主管職的同學非常推薦。" },
+      { code: "EC101", name: "經濟學", dept: "國貿系", credits: 3, teacher: "許志明", day: "週四", periods: [2, 3, 4], timeText: "09:10-12:00", room: "行政大樓 E201", enrolled: 1, capacity: 60, waitlist: 0, desc: "介紹供需、市場均衡、消費者行為與總體經濟指標，培養經濟分析能力。", aiTip: "會用到基本的圖形與數學推導，建議每週把供需曲線練習一遍，考試會輕鬆很多。" },
+      { code: "FN101", name: "財務管理", dept: "財金系", credits: 3, teacher: "林志豪", day: "週四", periods: [2, 3, 4], timeText: "09:10-12:00", room: "行政大樓 C301", enrolled: 0, capacity: 50, waitlist: 0, desc: "介紹財務管理核心觀念，涵蓋財務報表分析、貨幣時間價值、資本預算與風險報酬。", aiTip: "理財與企業評估必備基礎，建議具備基礎會計概念會更容易上手。" },
+      { code: "FN102", name: "會計學（一）", dept: "會資系", credits: 3, teacher: "林志豪", day: "週一", periods: [1, 2, 3], timeText: "08:10-11:00", room: "行政大樓 C302", enrolled: 1, capacity: 60, waitlist: 0, desc: "從會計循環出發，學習分錄、過帳、試算表與財務報表編製，奠定會計基礎。", aiTip: "北商的核心基礎課，借貸法則只要前幾週打好底子，後面編製報表會非常有成就感。" },
+      { code: "FN201", name: "投資學", dept: "財金系", credits: 3, teacher: "蔡淑芬", day: "週三", periods: [5, 6, 7], timeText: "13:30-16:15", room: "行政大樓 C303", enrolled: 1, capacity: 45, waitlist: 0, desc: "介紹股票、債券與衍生性商品，學習風險報酬衡量、投資組合與資產配置。", aiTip: "想了解股票市場與資產配置邏輯必選，理論與實務案例並重。" },
+      { code: "IM101", name: "程式設計（一）", dept: "資管系", credits: 3, teacher: "王大明", day: "週一", periods: [2, 3, 4], timeText: "09:10-12:00", room: "承曦樓 A101", enrolled: 5, capacity: 5, waitlist: 2, desc: "從 Python 基礎語法出發，學習變數、流程控制、函式與檔案處理，適合無程式基礎的學生。", aiTip: "零基礎也能修，每週多敲程式碼練習除錯，對之後做數據分析或網站開發很有幫助。" },
+      { code: "IM102", name: "計算機概論", dept: "資管系", credits: 3, teacher: "王大明", day: "週一", periods: [5, 6, 7], timeText: "13:30-16:15", room: "承曦樓 A103", enrolled: 2, capacity: 55, waitlist: 0, desc: "介紹電腦硬體、作業系統、網路與資訊安全的基本概念，建立資訊科技素養。", aiTip: "內容廣而不深，非常適合作為資管與商管學生的資訊入門課。" },
+      { code: "IM201", name: "資料結構", dept: "資管系", credits: 3, teacher: "王大明", day: "週二", periods: [2, 3, 4], timeText: "09:10-12:00", room: "承曦樓 A102", enrolled: 3, capacity: 50, waitlist: 0, desc: "介紹陣列、鏈結串列、堆疊、佇列、樹與圖等資料結構，並分析演算法時間複雜度。", aiTip: "偏重邏輯思考，修完程式設計再來修會更順手，也是軟體工程師面試必考核心。" },
+      { code: "IM202", name: "資料庫管理", dept: "資管系", credits: 3, teacher: "王大明", day: "週二", periods: [6, 7], timeText: "14:25-16:15", room: "承曦樓 A104", enrolled: 1, capacity: 45, waitlist: 0, desc: "學習關聯式資料庫設計、SQL 查詢、正規化與交易管理，並透過實作建立資料庫應用。", aiTip: "SQL 語法非常實用，不管做後端網站還是商業數據分析都會用到。" },
+      { code: "IM301", name: "網頁程式設計", dept: "資管系", credits: 3, teacher: "吳佳蓉", day: "週四", periods: [5, 6, 7], timeText: "13:30-16:15", room: "承曦樓 A105", enrolled: 1, capacity: 40, waitlist: 0, desc: "從 HTML、CSS 到 JavaScript 與後端整合，實作響應式網站與互動功能。", aiTip: "很有成就感的一門課，期末通常會有個人網站或專題作品可以放進履歷。" },
+      { code: "ST101", name: "統計學", dept: "財金系", credits: 3, teacher: "周文傑", day: "週二", periods: [5, 6, 7], timeText: "13:30-16:15", room: "行政大樓 C305", enrolled: 2, capacity: 55, waitlist: 0, desc: "介紹敘述統計、機率分配、區間估計與假設檢定，培養商業數據分析基礎。", aiTip: "商管必備工具課，配合 Excel 或 Python 實作會更容易理解檢定概念。" },
+      { code: "LA101", name: "商用英文", dept: "應外系", credits: 2, teacher: "李美玲", day: "週二", periods: [5, 6], timeText: "13:30-15:15", room: "語言中心 D401", enrolled: 1, capacity: 30, waitlist: 0, desc: "以商用情境練習英語聽力與口說，包含簡報、會議、客戶溝通與書信往來。", aiTip: "口說練習機會多，對準備多益或未來外商面試很有幫助。" },
+      { code: "LA102", name: "日文（一）", dept: "應外系", credits: 2, teacher: "小林雅美", day: "週五", periods: [3, 4], timeText: "10:10-12:00", room: "語言中心 D402", enrolled: 0, capacity: 30, waitlist: 0, desc: "從五十音與基礎文法開始，練習日常會話、聽力與簡單閱讀，建立日語基礎。", aiTip: "氣氛輕鬆、適合零基礎想學第二外語的同學，記熟五十音就能快速跟上。" },
+      { code: "LA201", name: "英文寫作", dept: "應外系", credits: 2, teacher: "李美玲", day: "週四", periods: [6, 7], timeText: "14:25-16:15", room: "語言中心 D403", enrolled: 2, capacity: 30, waitlist: 0, desc: "練習段落結構、論證與商用書信寫作，強化英文表達與書面溝通能力。", aiTip: "老師會逐篇給修改回饋，很適合想精進英文報告與 Email 寫作技巧的同學。" }
     ];
 
     let currentPage = "login";
     let activeCourseForAI = null;
+
+    function updateDailyViews() {
+      const today = new Date().toISOString().slice(0, 10);
+      let record = { date: today, count: 0 };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_DAILY_VIEWS) || "null");
+        if (saved && saved.date === today) record = saved;
+      } catch {}
+      record.count += 1;
+      localStorage.setItem(STORAGE_DAILY_VIEWS, JSON.stringify(record));
+      const el = document.getElementById("daily-views");
+      if (el) el.textContent = `今日瀏覽次數：${record.count} 次`;
+    }
 
     function loadUsers() {
       try { return JSON.parse(localStorage.getItem(STORAGE_USERS) || "[]"); } catch { return []; }
@@ -660,7 +856,7 @@
         `;
         rightEl.innerHTML = `
           <button class="btn-nav" onclick="navigate('login')">登入</button>
-          <button class="btn-nav btn-nav-gold" onclick="navigate('register')">註冊</button>
+          <button class="btn-nav btn-nav-accent" onclick="navigate('register')">註冊</button>
         `;
       } else {
         const items = [
@@ -839,7 +1035,7 @@
       for (const code of data.enrolled) {
         if (code === course.code) continue;
         const other = COURSES.find(x => x.code === code);
-        if (other && other.day === course.day && Math.max(other.start, course.start) < Math.min(other.end, course.end)) {
+        if (other && other.day === course.day && other.periods.some(p => course.periods.includes(p))) {
           return other;
         }
       }
@@ -999,7 +1195,7 @@
       const rowsHtml = SLOTS.map(slot => {
         const cols = DAYS.map(day => {
           const hit = data.enrolled.map(code => COURSES.find(c => c.code === code))
-            .find(c => c && c.day === day && Math.max(c.start, slot.start) < Math.min(c.end, slot.end));
+            .find(c => c && c.day === day && c.periods.includes(slot.period));
           if (!hit) return `<td></td>`;
           return `
             <td>
@@ -1014,12 +1210,25 @@
             </td>
           `;
         }).join("");
-        return `<tr><td class="slot-col">${slot.label}</td>${cols}</tr>`;
+        return `
+          <tr>
+            <td class="slot-col">
+              ${slot.label}
+              <span class="slot-period">第 ${slot.period} 節</span>
+            </td>
+            ${cols}
+          </tr>
+        `;
       }).join("");
 
       app.innerHTML = `
-        <h1 class="page-title">我的課表</h1>
-        <p class="page-sub">目前修課 ${data.enrolled.length} 門 · 已選 ${totalCredits}/${MAX_CREDITS} 學分</p>
+        <div class="page-header-row">
+          <div>
+            <h1 class="page-title">我的課表</h1>
+            <p class="page-sub" style="margin-bottom:0;">學號：${user.studentId} · 目前修課 ${data.enrolled.length} 門 · 已選 ${totalCredits}/${MAX_CREDITS} 學分</p>
+          </div>
+          <button class="btn btn-lavender no-print" onclick="window.print()">🖨️ 列印課表</button>
+        </div>
         <div class="table-wrap">
           <table class="timetable-grid">
             <thead>
@@ -1146,7 +1355,7 @@
       document.getElementById("ai-modal-title").textContent = `✨ AI 課程介紹：${c.code} ${c.name}`;
       document.getElementById("ai-modal-body").innerHTML = `
         <div style="margin-bottom:10px;">
-          <span class="badge badge-gray">${c.dept}</span>
+          <span class="badge badge-lavender">${c.dept}</span>
           <span class="badge badge-green">${c.credits} 學分</span>
           <span class="time-pill">${c.day} ${c.timeText}</span>
         </div>
@@ -1177,7 +1386,7 @@
       }
       const box = document.getElementById("ai-course-followup");
       box.innerHTML += `<div style="background:#f1f5f9;padding:8px 10px;border-radius:8px;margin-top:6px;"><strong>你：</strong>${q}</div>
-                        <div style="background:#eef2ff;padding:8px 10px;border-radius:8px;margin-top:6px;"><strong>AI 助教：</strong>${reply}</div>`;
+                        <div style="background:#f5f3ff;padding:8px 10px;border-radius:8px;margin-top:6px;"><strong>AI 助教：</strong>${reply}</div>`;
     }
 
     /* 右下角懸浮 AI 機器人 */
@@ -1195,7 +1404,7 @@
       box.innerHTML += `<div class="msg msg-user">${text}</div>`;
 
       const user = getCurrentUser();
-      let reply = "你可以問我關於「學分上限」、「怎麼註冊」、「衝堂怎麼辦」或「推薦課程」喔！";
+      let reply = "你可以問我關於「學分上限」、「怎麼註冊」、「衝堂怎麼辦」、「聯絡電話」或「推薦課程」喔！";
       if (text.includes("學分")) {
         if (user) {
           const credits = calcCredits(getUserData(user.username));
@@ -1211,6 +1420,10 @@
         reply = "請先點右上角的「註冊」建立帳號，填完學號與密碼送出後，再用剛註冊的帳號密碼登入就可以開始選課囉！";
       } else if (text.includes("候補")) {
         reply = "當課程人數已滿時（例如 BA101 管理學、IM101 程式設計），按鈕會顯示黃色框的「候補」，點擊後會列入候補清單並記錄在「加退選紀錄」中。";
+      } else if (text.includes("電話") || text.includes("分機") || text.includes("聯絡")) {
+        reply = "日間學制教務行政組分機：\n• 會資/商務(國貿)：6034\n• 財金/財稅：6042\n• 企管：6045\n• 資管：6043\n• 應外：6618\n• 研究所：6039";
+      } else if (text.includes("列印")) {
+        reply = "登入後點選上方「我的課表」，右側會有一個「🖨️ 列印課表」按鈕，點下去就能直接印出乾淨的課表囉！";
       }
 
       setTimeout(() => {
@@ -1220,6 +1433,7 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    updateDailyViews();
     renderNav();
     renderPage();
   </script>
