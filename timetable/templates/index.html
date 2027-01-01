@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的 Django 課表</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Microsoft JhengHei", system-ui, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 24px;
+      color: #222;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin-top: 0;
+      color: #1e3a8a;
+      font-size: 24px;
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    input, select, button {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button[type="submit"] {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button[type="submit"]:hover {
+      background: #1d4ed8;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 12px;
+      text-align: left;
+    }
+    th {
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+    .btn-delete {
+      color: #dc2626;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 4px 8px;
+      border: 1px solid #fca5a5;
+      border-radius: 4px;
+    }
+    .btn-delete:hover {
+      background: #fef2f2;
+    }
+    .empty {
+      text-align: center;
+      color: #64748b;
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📅 我的課表（Django 資料庫版）</h1>
+
+    <form method="POST">
+      {% csrf_token %}
+      <input type="text" name="name" placeholder="課程名稱（必填）" required>
+      <select name="day" required>
+        <option value="星期一">星期一</option>
+        <option value="星期二">星期二</option>
+        <option value="星期三">星期三</option>
+        <option value="星期四">星期四</option>
+        <option value="星期五">星期五</option>
+      </select>
+      <input type="text" name="period" placeholder="節次（例：1-2）" required>
+      <input type="text" name="room" placeholder="教室（選填）">
+      <input type="text" name="teacher" placeholder="老師（選填）">
+      <button type="submit">➕ 新增課程</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>星期</th>
+          <th>節次</th>
+          <th>課程名稱</th>
+          <th>教室</th>
+          <th>老師</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+        <tr>
+          <td>{{ course.day }}</td>
+          <td>{{ course.period }}</td>
+          <td><strong>{{ course.name }}</strong></td>
+          <td>{{ course.room|default:"-" }}</td>
+          <td>{{ course.teacher|default:"-" }}</td>
+          <td>
+            <a class="btn-delete" href="{% url 'delete_course' course.id %}">刪除</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="empty">目前還沒有課程，請在上方表單新增一筆試試看！</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
