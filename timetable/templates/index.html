@@ -1,138 +1,409 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的 Django 課表</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: "Microsoft JhengHei", system-ui, sans-serif;
-      background: #f4f6f9;
-      margin: 0;
-      padding: 24px;
-      color: #222;
+<!-- ... existing code ... -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國立臺北商業大學 (NTUB) 選課系統 - 智慧課表與 AI 助教</title>
+  <!-- Tailwind CSS -->
+<!-- ... existing code ... -->
+        extend: {
+          colors: {
+            navy: {
+              900: '#1a365d',
+              800: '#1e3a5f',
+              700: '#2a4a7f',
+            },
+            gold: {
+              400: '#ecc94b',
+              500: '#d69e2e',
+              600: '#b7791f',
+            },
+            canvas: '#f4f7fa',
+          },
+<!-- ... existing code ... -->
+    .animate-pulse-soft {
+      animation: pulseSoft 1.5s ease-in-out infinite;
     }
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    /* 懸浮 AI 機器人輕微浮動動畫 */
+    @keyframes floatBot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
     }
-    h1 {
-      margin-top: 0;
-      color: #1e3a8a;
-      font-size: 24px;
-    }
-    form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      margin-bottom: 24px;
-      background: #f8fafc;
-      padding: 16px;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-    }
-    input, select, button {
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 14px;
-    }
-    button[type="submit"] {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    button[type="submit"]:hover {
-      background: #1d4ed8;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    th, td {
-      border: 1px solid #e2e8f0;
-      padding: 12px;
-      text-align: left;
-    }
-    th {
-      background: #eff6ff;
-      color: #1e3a8a;
-    }
-    .btn-delete {
-      color: #dc2626;
-      text-decoration: none;
-      font-size: 13px;
-      padding: 4px 8px;
-      border: 1px solid #fca5a5;
-      border-radius: 4px;
-    }
-    .btn-delete:hover {
-      background: #fef2f2;
-    }
-    .empty {
-      text-align: center;
-      color: #64748b;
-      padding: 24px;
+    .animate-float-bot {
+      animation: floatBot 3s ease-in-out infinite;
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <h1>📅 我的課表（Django 資料庫版）</h1>
+<body class="min-h-screen flex flex-col">
 
-    <form method="POST">
-      {% csrf_token %}
-      <input type="text" name="name" placeholder="課程名稱（必填）" required>
-      <select name="day" required>
-        <option value="星期一">星期一</option>
-        <option value="星期二">星期二</option>
-        <option value="星期三">星期三</option>
-        <option value="星期四">星期四</option>
-        <option value="星期五">星期五</option>
-      </select>
-      <input type="text" name="period" placeholder="節次（例：1-2）" required>
-      <input type="text" name="room" placeholder="教室（選填）">
-      <input type="text" name="teacher" placeholder="老師（選填）">
-      <button type="submit">➕ 新增課程</button>
-    </form>
+  <!-- 頂部深藍金邊導覽列 (NTUB 國立臺北商業大學) -->
+  <header class="bg-[#1a365d] text-white shadow-md sticky top-0 z-30 border-b-[3px] border-[#d69e2e]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- 左側校徽品牌與導覽分頁 -->
+        <div class="flex items-center space-x-2 sm:space-x-6 overflow-x-auto">
+          <button onclick="handleBrandClick()" class="flex items-center gap-2.5 text-left hover:opacity-90 transition whitespace-nowrap mr-2">
+            <!-- NTUB 簡易幾何校徽 SVG -->
+            <div class="w-9 h-9 rounded-full bg-[#d69e2e] text-[#1a365d] flex items-center justify-center font-extrabold text-xs shadow-inner border-2 border-white/80 shrink-0">
+              NTUB
+            </div>
+            <div class="leading-tight">
+              <div class="text-sm sm:text-base font-bold tracking-wide text-white">國立臺北商業大學</div>
+              <div class="text-[10px] sm:text-[11px] text-[#ecc94b] font-medium tracking-wider">選課系統 · Course Portal</div>
+            </div>
+          </button>
+          <nav id="nav-tabs" class="flex items-center space-x-1 sm:space-x-3 text-sm">
+            <!-- 導覽項目會由 JS 依據登入狀態動態產生 -->
+          </nav>
+        </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>星期</th>
-          <th>節次</th>
-          <th>課程名稱</th>
-          <th>教室</th>
-          <th>老師</th>
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for course in courses %}
-        <tr>
-          <td>{{ course.day }}</td>
-          <td>{{ course.period }}</td>
-          <td><strong>{{ course.name }}</strong></td>
-          <td>{{ course.room|default:"-" }}</td>
-          <td>{{ course.teacher|default:"-" }}</td>
-          <td>
-            <a class="btn-delete" href="{% url 'delete_course' course.id %}">刪除</a>
-          </td>
-        </tr>
-        {% empty %}
-        <tr>
-          <td colspan="6" class="empty">目前還沒有課程，請在上方表單新增一筆試試看！</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        <!-- 右側帳號 / 登入註冊按鈕 -->
+        <div id="nav-auth" class="flex items-center space-x-2 sm:space-x-3 text-sm shrink-0">
+          <!-- 會由 JS 依據登入狀態動態產生 -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區塊 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- 全域提示訊息橫幅 -->
+    <div id="global-alert" class="hidden mb-5 px-4 py-3 rounded-lg border text-sm font-medium flex items-center justify-between transition-all">
+      <span id="global-alert-text"></span>
+      <button onclick="hideAlert()" class="ml-4 opacity-70 hover:opacity-100 text-base leading-none">&times;</button>
+    </div>
+
+    <!-- 各頁面容器 -->
+    <div id="page-container"></div>
+  </main>
+
+  <!-- 頁尾 (NTUB) -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>© 2027 國立臺北商業大學 (National Taipei University of Business) 選課系統</div>
+      <div class="text-slate-400">學分上限 18 學分 · 內建 AI 課程導師與北商 AI 助教</div>
+    </div>
+  </footer>
+
+  <!-- 右下角懸浮 AI 機器人助教 (Floating AI Robot Assistant) -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <!-- 機器人聊天視窗 (預設隱藏) -->
+    <div id="bot-panel" class="hidden w-[340px] sm:w-[370px] h-[470px] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <!-- 標題列 -->
+      <div class="px-4 py-3 bg-[#1a365d] text-white flex items-center justify-between border-b-2 border-[#d69e2e] shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-[#d69e2e]/20 border border-[#d69e2e] flex items-center justify-center">
+            <svg class="w-5 h-5 text-[#ecc94b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+              <circle cx="12" cy="5" r="2"></circle>
+              <path d="M12 7v4"></path>
+              <line x1="8" y1="16" x2="8.01" y2="16"></line>
+              <line x1="16" y1="16" x2="16.01" y2="16"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="text-sm font-bold leading-tight">北商 AI 助教</div>
+            <div class="text-[10px] text-blue-200">選課規則 · 課程推薦 · 學分規劃</div>
+          </div>
+        </div>
+        <button onclick="toggleBotPanel()" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition" title="縮小視窗">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 訊息區 -->
+      <div id="bot-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 text-sm">
+        <div class="flex items-start gap-2">
+          <div class="w-7 h-7 rounded-full bg-[#1a365d] text-[#ecc94b] flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 text-xs sm:text-sm leading-relaxed shadow-xs">
+            你好！我是<strong>北商 AI 助教</strong>。不管是關於國立臺北商業大學的課程內容、衝堂與候補規則、或是 18 學分怎麼排比較好，都可以直接問我喔！
+          </div>
+        </div>
+      </div>
+
+      <!-- 輸入區 (保持乾淨無 placeholder) -->
+      <form onsubmit="handleBotSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2 shrink-0">
+        <input id="bot-input" type="text"
+          class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1a365d]/20 focus:border-[#1a365d]" />
+        <button id="bot-send-btn" type="submit"
+          class="px-3.5 py-2 bg-[#1a365d] hover:bg-[#1e3a5f] text-white text-xs font-semibold rounded-lg transition shrink-0 disabled:opacity-50">
+          送出
+        </button>
+      </form>
+    </div>
+
+    <!-- 懸浮機器人按鈕 -->
+    <button onclick="toggleBotPanel()"
+      class="animate-float-bot group flex items-center gap-2.5 pl-3 pr-4 py-2.5 rounded-full bg-[#1a365d] hover:bg-[#1e3a5f] text-white shadow-xl border-2 border-[#d69e2e] transition cursor-pointer">
+      <div class="w-8 h-8 rounded-full bg-[#d69e2e] text-[#1a365d] flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+          <circle cx="12" cy="5" r="2"></circle>
+          <path d="M12 7v4"></path>
+          <circle cx="8.5" cy="16" r="1" fill="currentColor"></circle>
+          <circle cx="15.5" cy="16" r="1" fill="currentColor"></circle>
+        </svg>
+      </div>
+      <span class="text-xs sm:text-sm font-bold tracking-wide">北商 AI 助教</span>
+    </button>
   </div>
+
+  <!-- AI 課程介紹 側邊彈出面板 (Modal Drawer) -->
+  <div id="ai-drawer-backdrop" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 flex justify-end" onclick="closeAIDrawer()">
+    <div class="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col animate-slide-in" onclick="event.stopPropagation()">
+      <!-- 面板標題 -->
+      <div class="px-6 py-4 bg-[#1a365d] text-white flex items-center justify-between border-b-2 border-[#d69e2e] shrink-0">
+<!-- ... existing code ... -->
+    // ==========================================
+    // 1. 常數與 localStorage 儲存鍵值
+    // ==========================================
+    const CREDIT_LIMIT = 18;
+    const STORAGE_USERS_KEY = 'ntub_course_sys_users_v1';
+    const STORAGE_SESSION_KEY = 'ntub_course_sys_session_v1';
+
+    // 16 門國立臺北商業大學常見課程 (BA101 與 IM101 預設滿額 5/5 供測試候補)
+    const BASE_COURSES = [
+<!-- ... existing code ... -->
+      {
+        code: 'IM101', title: '程式設計（一）', dept: 'IM', credits: 3, teacher: '王大明', teacherId: 'wang.cs',
+        day: '週一', startHour: 9, endHour: 12, timeStr: '09:10-12:00', location: '五育樓 501',
+        baseEnrolled: 5, capacity: 5, baseWaitlist: 2,
+        desc: '從 Python 基礎語法出發，學習變數、流程控制、函式與檔案處理，並透過小專案培養程式設計與除錯能力，適合無程式基礎的學生。'
+      },
+      {
+        code: 'IM102', title: '計算機概論', dept: 'IM', credits: 3, teacher: '王大明', teacherId: 'wang.cs',
+        day: '週一', startHour: 13, endHour: 16, timeStr: '13:10-16:00', location: '五育樓 503',
+        baseEnrolled: 1, capacity: 55, baseWaitlist: 0,
+        desc: '介紹電腦硬體、作業系統、網路與資訊安全的基本概念，建立資訊科技素養與應用能力。'
+      },
+      {
+        code: 'IM201', title: '資料結構', dept: 'IM', credits: 3, teacher: '王大明', teacherId: 'wang.cs',
+        day: '週二', startHour: 9, endHour: 12, timeStr: '09:10-12:00', location: '五育樓 502',
+        baseEnrolled: 3, capacity: 50, baseWaitlist: 0,
+        desc: '介紹陣列、鏈結串列、堆疊、佇列、樹與圖等資料結構，並分析常見演算法的時間複雜度，建立解決問題的基礎。'
+      },
+      {
+        code: 'IM202', title: '資料庫管理', dept: 'IM', credits: 3, teacher: '王大明', teacherId: 'wang.cs',
+        day: '週二', startHour: 15, endHour: 18, timeStr: '15:10-18:00', location: '五育樓 504',
+        baseEnrolled: 1, capacity: 45, baseWaitlist: 0,
+        desc: '學習關聯式資料庫設計、SQL 查詢、正規化與交易管理，並透過實作建立資料庫應用。'
+      },
+      {
+        code: 'IM301', title: '網頁程式設計', dept: 'IM', credits: 3, teacher: '吳佳蓉', teacherId: 'wu.web',
+        day: '週四', startHour: 13, endHour: 16, timeStr: '13:10-16:00', location: '五育樓 505',
+        baseEnrolled: 1, capacity: 40, baseWaitlist: 0,
+        desc: '從 HTML、CSS 到 JavaScript 與後端整合，實作響應式網站與互動功能。'
+      },
+      {
+        code: 'ST101', title: '統計學', dept: 'ST', credits: 3, teacher: '周文傑', teacherId: 'chou.st',
+        day: '週二', startHour: 13, endHour: 16, timeStr: '13:10-16:00', location: '六藝樓 301',
+        baseEnrolled: 3, capacity: 55, baseWaitlist: 0,
+        desc: '涵蓋敘述統計、機率分配、估計、假設檢定與迴歸分析，培養數據解讀與量化分析能力。'
+      },
+<!-- ... existing code ... -->
+        ai: {
+          activeCourse: null,
+          chatHistory: [],
+          cache: {},
+          loading: false
+        },
+        bot: {
+          open: false,
+          messages: []
+        }
+    };
+<!-- ... existing code ... -->
+      // 建立全新使用者：0 門已選課程、0 學分、空白加退選紀錄
+      users[username] = {
+        username,
+        studentId,
+        email,
+        password,
+        role: '學生',
+        creditLimit: CREDIT_LIMIT,
+        enrolledCodes: [],
+        waitlistCodes: [],
+        history: [],
+        notifications: [
+          {
+            id: Date.now(),
+            title: '歡迎使用國立臺北商業大學選課系統',
+            time: formatNow(),
+            content: `嗨 ${username}！您的帳號已建立完成。目前您尚未加選任何課程（0 / ${CREDIT_LIMIT} 學分），請前往「可選課程」開始選課。`,
+            unread: true
+          }
+        ]
+      };
+<!-- ... existing code ... -->
+    function renderLoginPage() {
+      return `
+        <div class="max-w-md mx-auto mt-10">
+          <div class="mb-5 text-center sm:text-left">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-[#d69e2e]/15 text-[#b7791f] text-xs font-semibold border border-[#d69e2e]/30 mb-2">NTUB 國立臺北商業大學</span>
+            <h1 class="text-2xl font-bold text-[#1a365d]">選課系統登入</h1>
+            <p class="text-sm text-slate-600 mt-1">請輸入您的帳號與密碼以使用選課系統。</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-[#1a365d] shadow-sm p-6">
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">使用者名稱（帳號）</label>
+                <input id="login-username" type="text" required
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">密碼</label>
+                <input id="login-password" type="password" required
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
+              </div>
+              <button type="submit" class="w-full py-2.5 bg-[#1a365d] hover:bg-[#1e3a5f] text-white text-sm font-medium rounded-lg transition">登入</button>
+            </form>
+            <div class="mt-4 pt-4 border-t border-slate-100 text-center text-xs text-slate-600">
+              還沒有帳號？<button onclick="switchPage('register')" class="text-[#1a365d] hover:underline font-semibold">立即註冊</button>
+              <span class="mx-1.5">·</span>
+              <button onclick="switchPage('forgot')" class="text-[#1a365d] hover:underline font-medium">忘記密碼？</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRegisterPage() {
+      return `
+        <div class="max-w-md mx-auto mt-6">
+          <div class="mb-5 text-center sm:text-left">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-[#d69e2e]/15 text-[#b7791f] text-xs font-semibold border border-[#d69e2e]/30 mb-2">NTUB 國立臺北商業大學</span>
+            <h1 class="text-2xl font-bold text-[#1a365d]">註冊學生帳號</h1>
+            <p class="text-sm text-slate-600 mt-1">建立全新的學生帳號，註冊後即可登入從零開始選課。</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-[#1a365d] shadow-sm p-6">
+            <form onsubmit="handleRegisterSubmit(event)" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">帳號（username）</label>
+                <input id="reg-username" type="text" required
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">學號（studentId）</label>
+                <input id="reg-sid" type="text" required
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                <input id="reg-email" type="email" required
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">密碼（至少 6 字元）</label>
+                <input id="reg-password" type="password" required minlength="6"
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">確認密碼</label>
+                <input id="reg-confirm" type="password" required minlength="6"
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
+              </div>
+              <button type="submit" class="w-full py-2.5 bg-[#1a365d] hover:bg-[#1e3a5f] text-white text-sm font-medium rounded-lg transition">註冊帳號</button>
+            </form>
+            <div class="mt-4 pt-4 border-t border-slate-100 text-center text-xs text-slate-600">
+              已有帳號？<button onclick="switchPage('login')" class="text-[#1a365d] hover:underline font-semibold">返回登入</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+<!-- ... existing code ... -->
+      const systemPrompt = "你是一位親切、專業的國立臺北商業大學 (NTUB) 學長姐與課程導師。請用自然易懂的繁體中文介紹課程，避免過於生硬的官腔。";
+      const userPrompt = `請幫我介紹這門國立臺北商業大學課程：
+課程名稱：${course.code} ${course.title}
+授課教師：${course.teacher}
+學分：${course.credits}
+官方簡介：${course.desc}
+<!-- ... existing code ... -->
+    function closeAIDrawer() {
+      document.getElementById('ai-drawer-backdrop').classList.add('hidden');
+    }
+
+    // ==========================================
+    // 8. 懸浮 AI 機器人助教 (北商 AI 助教)
+    // ==========================================
+    function toggleBotPanel() {
+      const panel = document.getElementById('bot-panel');
+      state.bot.open = !state.bot.open;
+      if (state.bot.open) {
+        panel.classList.remove('hidden');
+        document.getElementById('bot-input').focus();
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function appendBotMessage(role, text) {
+      const container = document.getElementById('bot-messages');
+      const wrapper = document.createElement('div');
+      if (role === 'user') {
+        wrapper.className = 'flex justify-end';
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] bg-[#1a365d] text-white rounded-2xl rounded-tr-sm px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-xs">
+            ${escapeHtml(text)}
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-start gap-2';
+        wrapper.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-[#1a365d] text-[#ecc94b] flex items-center justify-center text-xs font-bold shrink-0">AI</div>
+          <div class="max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2 text-slate-700 text-xs sm:text-sm leading-relaxed shadow-xs">
+            ${formatMarkdownSimple(text)}
+          </div>
+        `;
+      }
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+      return wrapper;
+    }
+
+    async function handleBotSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('bot-input');
+      const btn = document.getElementById('bot-send-btn');
+      const q = input.value.trim();
+      if (!q) return;
+
+      input.value = '';
+      appendBotMessage('user', q);
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      const loadingEl = appendBotMessage('ai', '正在思考你的問題...');
+      loadingEl.classList.add('animate-pulse-soft');
+
+      const user = getActiveUser();
+      const enrolledSummary = user && user.enrolledCodes.length > 0
+        ? `學生目前已選課程：${user.enrolledCodes.join(', ')}（共 ${getTotalCredits(user)}/${CREDIT_LIMIT} 學分）。`
+        : '學生目前尚未加選任何課程（0/18 學分）。';
+
+      const courseListText = BASE_COURSES.map(c => `${c.code} ${c.title}（${c.dept}, ${c.credits}學分, ${c.day} ${c.timeStr}, ${c.teacher}）`).join('\n');
+
+      const systemPrompt = "你是「北商 AI 助教」，專門協助國立臺北商業大學 (NTUB) 學生選課與解答疑問的可愛機器人助手。請用親切、簡潔的繁體中文回答（建議 100~220 字）。";
+      const userPrompt = `${enrolledSummary}
+以下是系統可選的 16 門課程清單：
+${courseListText}
+
+學生提問：${q}`;
+
+      try {
+        const reply = await callGeminiAPI(userPrompt, systemPrompt);
+        loadingEl.remove();
+        appendBotMessage('ai', reply);
+      } catch (err) {
+        loadingEl.remove();
+        appendBotMessage('ai', '不好意思，剛剛連線有點問題，請再問我一次！');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '送出';
+      }
+    }
+
+    // 啟動頁面渲染
+    render();
+  </script>
 </body>
 </html>
