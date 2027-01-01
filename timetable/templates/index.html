@@ -1,409 +1,1227 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>國立臺北商業大學 (NTUB) 選課系統 - 智慧課表與 AI 助教</title>
-  <!-- Tailwind CSS -->
-<!-- ... existing code ... -->
-        extend: {
-          colors: {
-            navy: {
-              900: '#1a365d',
-              800: '#1e3a5f',
-              700: '#2a4a7f',
-            },
-            gold: {
-              400: '#ecc94b',
-              500: '#d69e2e',
-              600: '#b7791f',
-            },
-            canvas: '#f4f7fa',
-          },
-<!-- ... existing code ... -->
-    .animate-pulse-soft {
-      animation: pulseSoft 1.5s ease-in-out infinite;
+  <title>國立臺北商業大學 — 選課系統</title>
+  <style>
+    :root {
+      --ntub-navy: #1a365d;
+      --ntub-navy-dark: #102440;
+      --ntub-blue: #2b4c7e;
+      --ntub-gold: #d69e2e;
+      --ntub-gold-light: #ecc94b;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
     }
-    /* 懸浮 AI 機器人輕微浮動動畫 */
-    @keyframes floatBot {
-      0%, 100% { transform: translateY(0px); }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 導覽列 */
+    header {
+      background: var(--ntub-navy);
+      color: #fff;
+      border-bottom: 3px solid var(--ntub-gold);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .brand-badge {
+      background: var(--ntub-gold);
+      color: var(--ntub-navy-dark);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 3px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      color: rgba(255, 255, 255, 0.85);
+      text-decoration: none;
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .btn-nav {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .btn-nav:hover { background: rgba(255, 255, 255, 0.15); }
+    .btn-nav-gold {
+      background: var(--ntub-gold);
+      color: var(--ntub-navy-dark);
+      border-color: var(--ntub-gold);
+      font-weight: 700;
+    }
+    .btn-nav-gold:hover { background: var(--ntub-gold-light); }
+
+    /* 主內容區 */
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+      flex: 1;
+    }
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ntub-navy);
+      margin: 0 0 6px;
+    }
+    .page-sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 18px;
+    }
+
+    /* 提示訊息 */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert-success { background: var(--success-bg); color: #166534; border: 1px solid #bbf7d0; }
+    .alert-error { background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
+    .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+
+    /* 卡片與表單 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .auth-wrap {
+      max-width: 440px;
+      margin: 30px auto;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--ntub-navy);
+      box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.12);
+    }
+    .pw-rules {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-family: inherit;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--ntub-navy); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--ntub-blue); }
+    .btn-outline { background: #fff; border-color: #d1d5db; color: var(--text); }
+    .btn-outline:hover:not(:disabled) { background: #f9fafb; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: #fff; border-color: var(--warning); color: var(--warning); }
+    .btn-ai {
+      background: #f0f4ff;
+      color: var(--ntub-navy);
+      border: 1px solid #c7d2fe;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-ai:hover { background: #e0e7ff; }
+    .btn-block { width: 100%; }
+    .auth-footer {
+      text-align: center;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .link-btn {
+      color: var(--ntub-blue);
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: inherit;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    /* 篩選列 */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 180px 1fr 180px auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 768px) {
+      .filter-bar { grid-template-columns: 1fr; }
+    }
+
+    /* 表格 */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--ntub-navy);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    .course-title { font-weight: 700; color: var(--ntub-navy); margin-bottom: 4px; }
+    .course-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .time-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .room-text { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-green { background: var(--success-bg); color: #166534; }
+    .badge-gray { background: #e5e7eb; color: #374151; }
+    .badge-yellow { background: var(--warning-bg); color: #92400e; }
+    .badge-red { background: var(--danger-bg); color: #991b1b; }
+    .status-note { font-size: 11.5px; color: var(--danger); margin-top: 4px; }
+
+    /* 我的課表 */
+    .timetable-grid th, .timetable-grid td {
+      border: 1px solid var(--border);
+      text-align: center;
+      padding: 8px;
+      vertical-align: middle;
+    }
+    .timetable-grid td { height: 70px; width: 17%; }
+    .timetable-grid .slot-col { width: 110px; background: #f8fafc; font-weight: 600; font-size: 12.5px; }
+    .course-cell {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-left: 3px solid var(--ntub-navy);
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 12px;
+      text-align: left;
+    }
+    .course-cell strong { color: var(--ntub-navy); display: block; margin-bottom: 2px; }
+    .cell-actions { margin-top: 5px; display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* 個人資料 */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 768px) {
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+    .info-row {
+      display: flex;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .info-label { width: 110px; font-weight: 700; color: var(--ntub-navy); }
+
+    /* 頁尾 */
+    footer {
+      background: var(--ntub-navy-dark);
+      color: rgba(255, 255, 255, 0.75);
+      text-align: center;
+      padding: 16px 20px;
+      font-size: 12.5px;
+      border-top: 2px solid var(--ntub-gold);
+    }
+
+    /* AI 側邊欄 (課程介紹) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 300;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      max-height: 85vh;
+    }
+    .modal-header {
+      background: var(--ntub-navy);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--ntub-gold);
+    }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      background: #f8fafc;
+    }
+
+    /* 右下角懸浮 AI 機器人 */
+    .ai-fab {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 250;
+      background: var(--ntub-navy);
+      color: #fff;
+      border: 2px solid var(--ntub-gold);
+      border-radius: 999px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(26, 54, 93, 0.35);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      animation: floatY 3s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-5px); }
     }
-    .animate-float-bot {
-      animation: floatBot 3s ease-in-out infinite;
+    .ai-chat-panel {
+      position: fixed;
+      right: 24px;
+      bottom: 84px;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      height: 440px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 260;
     }
+    .ai-chat-panel.open { display: flex; }
+    .ai-chat-head {
+      background: var(--ntub-navy);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--ntub-gold);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .ai-chat-messages {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .msg {
+      padding: 9px 12px;
+      border-radius: 10px;
+      max-width: 88%;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .msg-bot { background: #fff; border: 1px solid var(--border); align-self: flex-start; }
+    .msg-user { background: var(--ntub-navy); color: #fff; align-self: flex-end; }
+    .ai-chat-input {
+      display: flex;
+      gap: 6px;
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- 頂部深藍金邊導覽列 (NTUB 國立臺北商業大學) -->
-  <header class="bg-[#1a365d] text-white shadow-md sticky top-0 z-30 border-b-[3px] border-[#d69e2e]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        <!-- 左側校徽品牌與導覽分頁 -->
-        <div class="flex items-center space-x-2 sm:space-x-6 overflow-x-auto">
-          <button onclick="handleBrandClick()" class="flex items-center gap-2.5 text-left hover:opacity-90 transition whitespace-nowrap mr-2">
-            <!-- NTUB 簡易幾何校徽 SVG -->
-            <div class="w-9 h-9 rounded-full bg-[#d69e2e] text-[#1a365d] flex items-center justify-center font-extrabold text-xs shadow-inner border-2 border-white/80 shrink-0">
-              NTUB
-            </div>
-            <div class="leading-tight">
-              <div class="text-sm sm:text-base font-bold tracking-wide text-white">國立臺北商業大學</div>
-              <div class="text-[10px] sm:text-[11px] text-[#ecc94b] font-medium tracking-wider">選課系統 · Course Portal</div>
-            </div>
-          </button>
-          <nav id="nav-tabs" class="flex items-center space-x-1 sm:space-x-3 text-sm">
-            <!-- 導覽項目會由 JS 依據登入狀態動態產生 -->
-          </nav>
+<body>
+  <header>
+    <div class="nav-inner">
+      <div class="nav-left">
+        <div class="brand" onclick="goHome()">
+          <span class="brand-badge">NTUB</span>
+          <span>國立臺北商業大學 選課系統</span>
         </div>
-
-        <!-- 右側帳號 / 登入註冊按鈕 -->
-        <div id="nav-auth" class="flex items-center space-x-2 sm:space-x-3 text-sm shrink-0">
-          <!-- 會由 JS 依據登入狀態動態產生 -->
-        </div>
+        <nav id="nav-links"></nav>
       </div>
+      <div class="nav-right" id="nav-right"></div>
     </div>
   </header>
 
-  <!-- 主要內容區塊 -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- 全域提示訊息橫幅 -->
-    <div id="global-alert" class="hidden mb-5 px-4 py-3 rounded-lg border text-sm font-medium flex items-center justify-between transition-all">
-      <span id="global-alert-text"></span>
-      <button onclick="hideAlert()" class="ml-4 opacity-70 hover:opacity-100 text-base leading-none">&times;</button>
-    </div>
-
-    <!-- 各頁面容器 -->
-    <div id="page-container"></div>
+  <main>
+    <div id="global-alert" class="alert"></div>
+    <div id="app"></div>
   </main>
 
-  <!-- 頁尾 (NTUB) -->
-  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div>© 2027 國立臺北商業大學 (National Taipei University of Business) 選課系統</div>
-      <div class="text-slate-400">學分上限 18 學分 · 內建 AI 課程導師與北商 AI 助教</div>
-    </div>
+  <footer>
+    國立臺北商業大學 National Taipei University of Business — 115 學年度第 1 學期選課系統
   </footer>
 
-  <!-- 右下角懸浮 AI 機器人助教 (Floating AI Robot Assistant) -->
-  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
-    <!-- 機器人聊天視窗 (預設隱藏) -->
-    <div id="bot-panel" class="hidden w-[340px] sm:w-[370px] h-[470px] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-      <!-- 標題列 -->
-      <div class="px-4 py-3 bg-[#1a365d] text-white flex items-center justify-between border-b-2 border-[#d69e2e] shrink-0">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-[#d69e2e]/20 border border-[#d69e2e] flex items-center justify-center">
-            <svg class="w-5 h-5 text-[#ecc94b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="11" width="18" height="10" rx="2"></rect>
-              <circle cx="12" cy="5" r="2"></circle>
-              <path d="M12 7v4"></path>
-              <line x1="8" y1="16" x2="8.01" y2="16"></line>
-              <line x1="16" y1="16" x2="16.01" y2="16"></line>
-            </svg>
-          </div>
-          <div>
-            <div class="text-sm font-bold leading-tight">北商 AI 助教</div>
-            <div class="text-[10px] text-blue-200">選課規則 · 課程推薦 · 學分規劃</div>
-          </div>
-        </div>
-        <button onclick="toggleBotPanel()" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition" title="縮小視窗">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+  <!-- 課程 AI 介紹視窗 -->
+  <div id="ai-modal" class="modal-backdrop" onclick="if(event.target===this) closeCourseAI()">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="ai-modal-title">✨ AI 課程介紹</span>
+        <button class="btn-nav" onclick="closeCourseAI()">關閉</button>
       </div>
-
-      <!-- 訊息區 -->
-      <div id="bot-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 text-sm">
-        <div class="flex items-start gap-2">
-          <div class="w-7 h-7 rounded-full bg-[#1a365d] text-[#ecc94b] flex items-center justify-center text-xs font-bold shrink-0">AI</div>
-          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-slate-700 text-xs sm:text-sm leading-relaxed shadow-xs">
-            你好！我是<strong>北商 AI 助教</strong>。不管是關於國立臺北商業大學的課程內容、衝堂與候補規則、或是 18 學分怎麼排比較好，都可以直接問我喔！
-          </div>
-        </div>
+      <div class="modal-body" id="ai-modal-body"></div>
+      <div class="modal-footer">
+        <input id="ai-modal-input" type="text" class="form-control" onkeydown="if(event.key==='Enter') askCourseAI()" />
+        <button class="btn btn-primary" onclick="askCourseAI()">送出</button>
       </div>
-
-      <!-- 輸入區 (保持乾淨無 placeholder) -->
-      <form onsubmit="handleBotSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2 shrink-0">
-        <input id="bot-input" type="text"
-          class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1a365d]/20 focus:border-[#1a365d]" />
-        <button id="bot-send-btn" type="submit"
-          class="px-3.5 py-2 bg-[#1a365d] hover:bg-[#1e3a5f] text-white text-xs font-semibold rounded-lg transition shrink-0 disabled:opacity-50">
-          送出
-        </button>
-      </form>
     </div>
-
-    <!-- 懸浮機器人按鈕 -->
-    <button onclick="toggleBotPanel()"
-      class="animate-float-bot group flex items-center gap-2.5 pl-3 pr-4 py-2.5 rounded-full bg-[#1a365d] hover:bg-[#1e3a5f] text-white shadow-xl border-2 border-[#d69e2e] transition cursor-pointer">
-      <div class="w-8 h-8 rounded-full bg-[#d69e2e] text-[#1a365d] flex items-center justify-center shrink-0">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <rect x="3" y="11" width="18" height="10" rx="2"></rect>
-          <circle cx="12" cy="5" r="2"></circle>
-          <path d="M12 7v4"></path>
-          <circle cx="8.5" cy="16" r="1" fill="currentColor"></circle>
-          <circle cx="15.5" cy="16" r="1" fill="currentColor"></circle>
-        </svg>
-      </div>
-      <span class="text-xs sm:text-sm font-bold tracking-wide">北商 AI 助教</span>
-    </button>
   </div>
 
-  <!-- AI 課程介紹 側邊彈出面板 (Modal Drawer) -->
-  <div id="ai-drawer-backdrop" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 flex justify-end" onclick="closeAIDrawer()">
-    <div class="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col animate-slide-in" onclick="event.stopPropagation()">
-      <!-- 面板標題 -->
-      <div class="px-6 py-4 bg-[#1a365d] text-white flex items-center justify-between border-b-2 border-[#d69e2e] shrink-0">
-<!-- ... existing code ... -->
-    // ==========================================
-    // 1. 常數與 localStorage 儲存鍵值
-    // ==========================================
-    const CREDIT_LIMIT = 18;
-    const STORAGE_USERS_KEY = 'ntub_course_sys_users_v1';
-    const STORAGE_SESSION_KEY = 'ntub_course_sys_session_v1';
+  <!-- 右下角懸浮 AI 機器人 -->
+  <button class="ai-fab" onclick="toggleBot()" aria-label="開啟北商 AI 助教">
+    <span style="font-size:18px;">🤖</span>
+    <span>北商 AI 助教</span>
+  </button>
 
-    // 16 門國立臺北商業大學常見課程 (BA101 與 IM101 預設滿額 5/5 供測試候補)
-    const BASE_COURSES = [
-<!-- ... existing code ... -->
-      {
-        code: 'IM101', title: '程式設計（一）', dept: 'IM', credits: 3, teacher: '王大明', teacherId: 'wang.cs',
-        day: '週一', startHour: 9, endHour: 12, timeStr: '09:10-12:00', location: '五育樓 501',
-        baseEnrolled: 5, capacity: 5, baseWaitlist: 2,
-        desc: '從 Python 基礎語法出發，學習變數、流程控制、函式與檔案處理，並透過小專案培養程式設計與除錯能力，適合無程式基礎的學生。'
-      },
-      {
-        code: 'IM102', title: '計算機概論', dept: 'IM', credits: 3, teacher: '王大明', teacherId: 'wang.cs',
-        day: '週一', startHour: 13, endHour: 16, timeStr: '13:10-16:00', location: '五育樓 503',
-        baseEnrolled: 1, capacity: 55, baseWaitlist: 0,
-        desc: '介紹電腦硬體、作業系統、網路與資訊安全的基本概念，建立資訊科技素養與應用能力。'
-      },
-      {
-        code: 'IM201', title: '資料結構', dept: 'IM', credits: 3, teacher: '王大明', teacherId: 'wang.cs',
-        day: '週二', startHour: 9, endHour: 12, timeStr: '09:10-12:00', location: '五育樓 502',
-        baseEnrolled: 3, capacity: 50, baseWaitlist: 0,
-        desc: '介紹陣列、鏈結串列、堆疊、佇列、樹與圖等資料結構，並分析常見演算法的時間複雜度，建立解決問題的基礎。'
-      },
-      {
-        code: 'IM202', title: '資料庫管理', dept: 'IM', credits: 3, teacher: '王大明', teacherId: 'wang.cs',
-        day: '週二', startHour: 15, endHour: 18, timeStr: '15:10-18:00', location: '五育樓 504',
-        baseEnrolled: 1, capacity: 45, baseWaitlist: 0,
-        desc: '學習關聯式資料庫設計、SQL 查詢、正規化與交易管理，並透過實作建立資料庫應用。'
-      },
-      {
-        code: 'IM301', title: '網頁程式設計', dept: 'IM', credits: 3, teacher: '吳佳蓉', teacherId: 'wu.web',
-        day: '週四', startHour: 13, endHour: 16, timeStr: '13:10-16:00', location: '五育樓 505',
-        baseEnrolled: 1, capacity: 40, baseWaitlist: 0,
-        desc: '從 HTML、CSS 到 JavaScript 與後端整合，實作響應式網站與互動功能。'
-      },
-      {
-        code: 'ST101', title: '統計學', dept: 'ST', credits: 3, teacher: '周文傑', teacherId: 'chou.st',
-        day: '週二', startHour: 13, endHour: 16, timeStr: '13:10-16:00', location: '六藝樓 301',
-        baseEnrolled: 3, capacity: 55, baseWaitlist: 0,
-        desc: '涵蓋敘述統計、機率分配、估計、假設檢定與迴歸分析，培養數據解讀與量化分析能力。'
-      },
-<!-- ... existing code ... -->
-        ai: {
-          activeCourse: null,
-          chatHistory: [],
-          cache: {},
-          loading: false
-        },
-        bot: {
-          open: false,
-          messages: []
-        }
-    };
-<!-- ... existing code ... -->
-      // 建立全新使用者：0 門已選課程、0 學分、空白加退選紀錄
-      users[username] = {
-        username,
-        studentId,
-        email,
-        password,
-        role: '學生',
-        creditLimit: CREDIT_LIMIT,
-        enrolledCodes: [],
-        waitlistCodes: [],
-        history: [],
-        notifications: [
-          {
-            id: Date.now(),
-            title: '歡迎使用國立臺北商業大學選課系統',
-            time: formatNow(),
-            content: `嗨 ${username}！您的帳號已建立完成。目前您尚未加選任何課程（0 / ${CREDIT_LIMIT} 學分），請前往「可選課程」開始選課。`,
-            unread: true
-          }
-        ]
-      };
-<!-- ... existing code ... -->
-    function renderLoginPage() {
-      return `
-        <div class="max-w-md mx-auto mt-10">
-          <div class="mb-5 text-center sm:text-left">
-            <span class="inline-block px-2.5 py-0.5 rounded bg-[#d69e2e]/15 text-[#b7791f] text-xs font-semibold border border-[#d69e2e]/30 mb-2">NTUB 國立臺北商業大學</span>
-            <h1 class="text-2xl font-bold text-[#1a365d]">選課系統登入</h1>
-            <p class="text-sm text-slate-600 mt-1">請輸入您的帳號與密碼以使用選課系統。</p>
-          </div>
-          <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-[#1a365d] shadow-sm p-6">
-            <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
-              <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">使用者名稱（帳號）</label>
-                <input id="login-username" type="text" required
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
+  <div id="ai-chat-panel" class="ai-chat-panel">
+    <div class="ai-chat-head">
+      <span>🤖 北商 AI 助教</span>
+      <button class="btn-nav" style="padding:2px 8px;" onclick="toggleBot()">✕</button>
+    </div>
+    <div id="ai-chat-messages" class="ai-chat-messages">
+      <div class="msg msg-bot">你好！我是北商 AI 助教，可以幫你查詢選課規則、衝堂建議、學分上限，或是推薦適合你的課程。直接輸入問題就能問我！</div>
+    </div>
+    <div class="ai-chat-input">
+      <input id="ai-bot-input" type="text" class="form-control" onkeydown="if(event.key==='Enter') sendBotMsg()" />
+      <button class="btn btn-primary" onclick="sendBotMsg()">送出</button>
+    </div>
+  </div>
+
+  <script>
+    const MAX_CREDITS = 18;
+    const STORAGE_USERS = "ntub_users_v1";
+    const STORAGE_SESSION = "ntub_session_v1";
+    const STORAGE_DATA = "ntub_user_data_v1";
+
+    const COURSES = [
+      { code: "BA101", name: "管理學", dept: "企管系", credits: 3, teacher: "陳怡君", day: "週三", start: 9, end: 12, timeText: "09:10-12:00", room: "行政大樓 B201", enrolled: 5, capacity: 5, waitlist: 2, desc: "探討組織管理的基本概念，包括規劃、組織、領導與控制四大功能，並以企業案例討論管理決策與實務應用。", aiTip: "適合想建立商業思維與團隊管理基礎的同學，課堂討論多，平時出席與個案報告很重要。" },
+      { code: "BA102", name: "行銷管理", dept: "企管系", credits: 3, teacher: "陳怡君", day: "週五", start: 9, end: 12, timeText: "09:10-12:00", room: "行政大樓 B202", enrolled: 2, capacity: 60, waitlist: 0, desc: "介紹市場區隔、目標市場、定位與行銷組合，並透過案例分析擬定行銷策略。", aiTip: "會學到 STP 與 4P 等實用框架，期末通常有品牌企劃報告，很適合喜歡創意與企劃的人。" },
+      { code: "BA201", name: "組織行為", dept: "企管系", credits: 3, teacher: "黃正文", day: "週五", start: 13, end: 16, timeText: "13:10-16:00", room: "行政大樓 B203", enrolled: 1, capacity: 50, waitlist: 0, desc: "探討個人、團隊與組織層次的行為，涵蓋動機、領導、溝通與組織文化。", aiTip: "偏重心理與職場互動分析，未來想走人資、管理顧問或主管職的同學非常推薦。" },
+      { code: "EC101", name: "經濟學", dept: "國貿系", credits: 3, teacher: "許志明", day: "週四", start: 9, end: 12, timeText: "09:10-12:00", room: "行政大樓 E201", enrolled: 1, capacity: 60, waitlist: 0, desc: "介紹供需、市場均衡、消費者行為與總體經濟指標，培養經濟分析能力。", aiTip: "會用到基本的圖形與數學推導，建議每週把供需曲線練習一遍，考試會輕鬆很多。" },
+      { code: "FN101", name: "財務管理", dept: "財金系", credits: 3, teacher: "林志豪", day: "週四", start: 9, end: 12, timeText: "09:10-12:00", room: "行政大樓 C301", enrolled: 0, capacity: 50, waitlist: 0, desc: "介紹財務管理核心觀念，涵蓋財務報表分析、貨幣時間價值、資本預算與風險報酬。", aiTip: "理財與企業評估必備基礎，建議具備基礎會計概念會更容易上手。" },
+      { code: "FN102", name: "會計學（一）", dept: "會資系", credits: 3, teacher: "林志豪", day: "週一", start: 9, end: 12, timeText: "09:10-12:00", room: "行政大樓 C302", enrolled: 1, capacity: 60, waitlist: 0, desc: "從會計循環出發，學習分錄、過帳、試算表與財務報表編製，奠定會計基礎。", aiTip: "北商的核心基礎課，借貸法則只要前幾週打好底子，後面編製報表會非常有成就感。" },
+      { code: "FN201", name: "投資學", dept: "財金系", credits: 3, teacher: "蔡淑芬", day: "週三", start: 13, end: 16, timeText: "13:10-16:00", room: "行政大樓 C303", enrolled: 1, capacity: 45, waitlist: 0, desc: "介紹股票、債券與衍生性商品，學習風險報酬衡量、投資組合與資產配置。", aiTip: "想了解股票市場與資產配置邏輯必選，理論與實務案例並重。" },
+      { code: "IM101", name: "程式設計（一）", dept: "資管系", credits: 3, teacher: "王大明", day: "週一", start: 9, end: 12, timeText: "09:10-12:00", room: "承曦樓 A101", enrolled: 5, capacity: 5, waitlist: 2, desc: "從 Python 基礎語法出發，學習變數、流程控制、函式與檔案處理，適合無程式基礎的學生。", aiTip: "零基礎也能修，每週多敲程式碼練習除錯，對之後做數據分析或網站開發很有幫助。" },
+      { code: "IM102", name: "計算機概論", dept: "資管系", credits: 3, teacher: "王大明", day: "週一", start: 13, end: 16, timeText: "13:10-16:00", room: "承曦樓 A103", enrolled: 2, capacity: 55, waitlist: 0, desc: "介紹電腦硬體、作業系統、網路與資訊安全的基本概念，建立資訊科技素養。", aiTip: "內容廣而不深，非常適合作為資管與商管學生的資訊入門課。" },
+      { code: "IM201", name: "資料結構", dept: "資管系", credits: 3, teacher: "王大明", day: "週二", start: 9, end: 12, timeText: "09:10-12:00", room: "承曦樓 A102", enrolled: 3, capacity: 50, waitlist: 0, desc: "介紹陣列、鏈結串列、堆疊、佇列、樹與圖等資料結構，並分析演算法時間複雜度。", aiTip: "偏重邏輯思考，修完程式設計再來修會更順手，也是軟體工程師面試必考核心。" },
+      { code: "IM202", name: "資料庫管理", dept: "資管系", credits: 3, teacher: "王大明", day: "週二", start: 15, end: 18, timeText: "15:10-18:00", room: "承曦樓 A104", enrolled: 1, capacity: 45, waitlist: 0, desc: "學習關聯式資料庫設計、SQL 查詢、正規化與交易管理，並透過實作建立資料庫應用。", aiTip: "SQL 語法非常實用，不管做後端網站還是商業數據分析都會用到。" },
+      { code: "IM301", name: "網頁程式設計", dept: "資管系", credits: 3, teacher: "吳佳蓉", day: "週四", start: 13, end: 16, timeText: "13:10-16:00", room: "承曦樓 A105", enrolled: 1, capacity: 40, waitlist: 0, desc: "從 HTML、CSS 到 JavaScript 與後端整合，實作響應式網站與互動功能。", aiTip: "很有成就感的一門課，期末通常會有個人網站或專題作品可以放進履歷。" },
+      { code: "ST101", name: "統計學", dept: "財金系", credits: 3, teacher: "周文傑", day: "週二", start: 13, end: 16, timeText: "13:10-16:00", room: "行政大樓 C305", enrolled: 2, capacity: 55, waitlist: 0, desc: "介紹敘述統計、機率分配、區間估計與假設檢定，培養商業數據分析基礎。", aiTip: "商管必備工具課，配合 Excel 或 Python 實作會更容易理解檢定概念。" },
+      { code: "LA101", name: "商用英文", dept: "應外系", credits: 2, teacher: "李美玲", day: "週二", start: 13, end: 15, timeText: "13:10-15:00", room: "語言中心 D401", enrolled: 1, capacity: 30, waitlist: 0, desc: "以商用情境練習英語聽力與口說，包含簡報、會議、客戶溝通與書信往來。", aiTip: "口說練習機會多，對準備多益或未來外商面試很有幫助。" },
+      { code: "LA102", name: "日文（一）", dept: "應外系", credits: 2, teacher: "小林雅美", day: "週五", start: 10, end: 12, timeText: "10:10-12:00", room: "語言中心 D402", enrolled: 0, capacity: 30, waitlist: 0, desc: "從五十音與基礎文法開始，練習日常會話、聽力與簡單閱讀，建立日語基礎。", aiTip: "氣氛輕鬆、適合零基礎想學第二外語的同學，記熟五十音就能快速跟上。" },
+      { code: "LA201", name: "英文寫作", dept: "應外系", credits: 2, teacher: "李美玲", day: "週四", start: 15, end: 17, timeText: "15:10-17:00", room: "語言中心 D403", enrolled: 2, capacity: 30, waitlist: 0, desc: "練習段落結構、論證與商用書信寫作，強化英文表達與書面溝通能力。", aiTip: "老師會逐篇給修改回饋，很適合想精進英文報告與 Email 寫作技巧的同學。" }
+    ];
+
+    const DAYS = ["週一", "週二", "週三", "週四", "週五"];
+    const SLOTS = [
+      { label: "09:10-12:00", start: 9, end: 12 },
+      { label: "13:10-16:00", start: 13, end: 16 },
+      { label: "15:10-18:00", start: 15, end: 18 }
+    ];
+
+    let currentPage = "login";
+    let activeCourseForAI = null;
+
+    function loadUsers() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_USERS) || "[]"); } catch { return []; }
+    }
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+    }
+    function getSession() {
+      return localStorage.getItem(STORAGE_SESSION) || "";
+    }
+    function setSession(username) {
+      if (username) localStorage.setItem(STORAGE_SESSION, username);
+      else localStorage.removeItem(STORAGE_SESSION);
+    }
+    function loadAllData() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_DATA) || "{}"); } catch { return {}; }
+    }
+    function getUserData(username) {
+      const all = loadAllData();
+      if (!all[username]) {
+        all[username] = { enrolled: [], waitlisted: [], history: [], notifications: [] };
+        localStorage.setItem(STORAGE_DATA, JSON.stringify(all));
+      }
+      return all[username];
+    }
+    function saveUserData(username, data) {
+      const all = loadAllData();
+      all[username] = data;
+      localStorage.setItem(STORAGE_DATA, JSON.stringify(all));
+    }
+    function nowStr() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function showAlert(msg, type = "success") {
+      const el = document.getElementById("global-alert");
+      el.className = `alert alert-${type} show`;
+      el.textContent = msg;
+      setTimeout(() => { el.classList.remove("show"); }, 4000);
+    }
+
+    function getCurrentUser() {
+      const u = getSession();
+      if (!u) return null;
+      return loadUsers().find(x => x.username === u) || null;
+    }
+
+    function goHome() {
+      if (getCurrentUser()) navigate("courses");
+      else navigate("login");
+    }
+
+    function navigate(page) {
+      const user = getCurrentUser();
+      const protectedPages = ["courses", "timetable", "history", "notifications", "profile"];
+      if (protectedPages.includes(page) && !user) {
+        currentPage = "login";
+        showAlert("請先註冊並登入帳號後再使用選課系統。", "info");
+      } else {
+        currentPage = page;
+      }
+      renderNav();
+      renderPage();
+    }
+
+    function renderNav() {
+      const user = getCurrentUser();
+      const linksEl = document.getElementById("nav-links");
+      const rightEl = document.getElementById("nav-right");
+
+      if (!user) {
+        linksEl.innerHTML = `
+          <button class="nav-link" onclick="navigate('courses')">可選課程</button>
+          <button class="nav-link" onclick="navigate('timetable')">我的課表</button>
+        `;
+        rightEl.innerHTML = `
+          <button class="btn-nav" onclick="navigate('login')">登入</button>
+          <button class="btn-nav btn-nav-gold" onclick="navigate('register')">註冊</button>
+        `;
+      } else {
+        const items = [
+          ["courses", "可選課程"],
+          ["timetable", "我的課表"],
+          ["history", "加退選紀錄"],
+          ["notifications", "通知"],
+          ["profile", "個人資料"]
+        ];
+        linksEl.innerHTML = items.map(([k, label]) =>
+          `<button class="nav-link ${currentPage === k ? "active" : ""}" onclick="navigate('${k}')">${label}</button>`
+        ).join("");
+        rightEl.innerHTML = `
+          <span>${user.email}</span>
+          <button class="btn-nav" onclick="logout()">登出</button>
+        `;
+      }
+    }
+
+    function logout() {
+      setSession("");
+      showAlert("已登出帳號。", "info");
+      navigate("login");
+    }
+
+    function renderPage() {
+      const app = document.getElementById("app");
+      if (currentPage === "login") return renderLogin(app);
+      if (currentPage === "register") return renderRegister(app);
+      if (currentPage === "forgot") return renderForgot(app);
+      if (currentPage === "courses") return renderCourses(app);
+      if (currentPage === "timetable") return renderTimetable(app);
+      if (currentPage === "history") return renderHistory(app);
+      if (currentPage === "notifications") return renderNotifications(app);
+      if (currentPage === "profile") return renderProfile(app);
+    }
+
+    function renderLogin(app) {
+      app.innerHTML = `
+        <div class="auth-wrap">
+          <h1 class="page-title">登入</h1>
+          <p class="page-sub">請輸入帳號與密碼以使用國立臺北商業大學選課系統。</p>
+          <div class="card">
+            <form onsubmit="handleLogin(event)">
+              <div class="form-group">
+                <label>使用者名稱</label>
+                <input id="login-username" type="text" class="form-control" required />
               </div>
-              <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">密碼</label>
-                <input id="login-password" type="password" required
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
+              <div class="form-group">
+                <label>密碼</label>
+                <input id="login-password" type="password" class="form-control" required />
               </div>
-              <button type="submit" class="w-full py-2.5 bg-[#1a365d] hover:bg-[#1e3a5f] text-white text-sm font-medium rounded-lg transition">登入</button>
+              <button type="submit" class="btn btn-primary btn-block">登入</button>
             </form>
-            <div class="mt-4 pt-4 border-t border-slate-100 text-center text-xs text-slate-600">
-              還沒有帳號？<button onclick="switchPage('register')" class="text-[#1a365d] hover:underline font-semibold">立即註冊</button>
-              <span class="mx-1.5">·</span>
-              <button onclick="switchPage('forgot')" class="text-[#1a365d] hover:underline font-medium">忘記密碼？</button>
+            <div class="auth-footer">
+              還沒有帳號？<button class="link-btn" onclick="navigate('register')">註冊</button>
+              &nbsp;·&nbsp;
+              <button class="link-btn" onclick="navigate('forgot')">忘記密碼？</button>
             </div>
           </div>
         </div>
       `;
     }
 
-    function renderRegisterPage() {
-      return `
-        <div class="max-w-md mx-auto mt-6">
-          <div class="mb-5 text-center sm:text-left">
-            <span class="inline-block px-2.5 py-0.5 rounded bg-[#d69e2e]/15 text-[#b7791f] text-xs font-semibold border border-[#d69e2e]/30 mb-2">NTUB 國立臺北商業大學</span>
-            <h1 class="text-2xl font-bold text-[#1a365d]">註冊學生帳號</h1>
-            <p class="text-sm text-slate-600 mt-1">建立全新的學生帳號，註冊後即可登入從零開始選課。</p>
-          </div>
-          <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-[#1a365d] shadow-sm p-6">
-            <form onsubmit="handleRegisterSubmit(event)" class="space-y-4">
-              <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">帳號（username）</label>
-                <input id="reg-username" type="text" required
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">學號（studentId）</label>
-                <input id="reg-sid" type="text" required
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
-                <input id="reg-email" type="email" required
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">密碼（至少 6 字元）</label>
-                <input id="reg-password" type="password" required minlength="6"
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">確認密碼</label>
-                <input id="reg-confirm" type="password" required minlength="6"
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-[#1a365d]" />
-              </div>
-              <button type="submit" class="w-full py-2.5 bg-[#1a365d] hover:bg-[#1e3a5f] text-white text-sm font-medium rounded-lg transition">註冊帳號</button>
-            </form>
-            <div class="mt-4 pt-4 border-t border-slate-100 text-center text-xs text-slate-600">
-              已有帳號？<button onclick="switchPage('login')" class="text-[#1a365d] hover:underline font-semibold">返回登入</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-<!-- ... existing code ... -->
-      const systemPrompt = "你是一位親切、專業的國立臺北商業大學 (NTUB) 學長姐與課程導師。請用自然易懂的繁體中文介紹課程，避免過於生硬的官腔。";
-      const userPrompt = `請幫我介紹這門國立臺北商業大學課程：
-課程名稱：${course.code} ${course.title}
-授課教師：${course.teacher}
-學分：${course.credits}
-官方簡介：${course.desc}
-<!-- ... existing code ... -->
-    function closeAIDrawer() {
-      document.getElementById('ai-drawer-backdrop').classList.add('hidden');
-    }
-
-    // ==========================================
-    // 8. 懸浮 AI 機器人助教 (北商 AI 助教)
-    // ==========================================
-    function toggleBotPanel() {
-      const panel = document.getElementById('bot-panel');
-      state.bot.open = !state.bot.open;
-      if (state.bot.open) {
-        panel.classList.remove('hidden');
-        document.getElementById('bot-input').focus();
-      } else {
-        panel.classList.add('hidden');
-      }
-    }
-
-    function appendBotMessage(role, text) {
-      const container = document.getElementById('bot-messages');
-      const wrapper = document.createElement('div');
-      if (role === 'user') {
-        wrapper.className = 'flex justify-end';
-        wrapper.innerHTML = `
-          <div class="max-w-[85%] bg-[#1a365d] text-white rounded-2xl rounded-tr-sm px-3.5 py-2 text-xs sm:text-sm leading-relaxed shadow-xs">
-            ${escapeHtml(text)}
-          </div>
-        `;
-      } else {
-        wrapper.className = 'flex items-start gap-2';
-        wrapper.innerHTML = `
-          <div class="w-7 h-7 rounded-full bg-[#1a365d] text-[#ecc94b] flex items-center justify-center text-xs font-bold shrink-0">AI</div>
-          <div class="max-w-[85%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2 text-slate-700 text-xs sm:text-sm leading-relaxed shadow-xs">
-            ${formatMarkdownSimple(text)}
-          </div>
-        `;
-      }
-      container.appendChild(wrapper);
-      container.scrollTop = container.scrollHeight;
-      return wrapper;
-    }
-
-    async function handleBotSubmit(e) {
+    function handleLogin(e) {
       e.preventDefault();
-      const input = document.getElementById('bot-input');
-      const btn = document.getElementById('bot-send-btn');
-      const q = input.value.trim();
-      if (!q) return;
+      const username = document.getElementById("login-username").value.trim();
+      const password = document.getElementById("login-password").value;
+      const users = loadUsers();
+      const found = users.find(u => u.username === username && u.password === password);
+      if (!found) {
+        showAlert("帳號或密碼錯誤，請先確認是否已完成註冊。", "error");
+        return;
+      }
+      setSession(found.username);
+      showAlert(`歡迎回來，${found.username}！`, "success");
+      navigate("courses");
+    }
 
-      input.value = '';
-      appendBotMessage('user', q);
-      btn.disabled = true;
-      btn.textContent = '...';
+    function renderRegister(app) {
+      app.innerHTML = `
+        <div class="auth-wrap">
+          <h1 class="page-title">註冊</h1>
+          <p class="page-sub">建立學生帳號，填寫學號後即可開始選課。</p>
+          <div class="card">
+            <form onsubmit="handleRegister(event)">
+              <div class="form-group">
+                <label>帳號</label>
+                <input id="reg-username" type="text" class="form-control" required />
+                <div style="font-size:12px;color:#6b7280;margin-top:4px;">必填。長度為150個字或以下，僅限字母、數字和 @/./+/-/_。</div>
+              </div>
+              <div class="form-group">
+                <label>學號</label>
+                <input id="reg-student-id" type="text" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input id="reg-email" type="email" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>密碼</label>
+                <input id="reg-password" type="password" class="form-control" required />
+                <ul class="pw-rules">
+                  <li>你的密碼必須包含至少 8 個字元。</li>
+                  <li>你不能使用常見的密碼。</li>
+                  <li>你的密碼不能全都是數字。</li>
+                </ul>
+              </div>
+              <div class="form-group">
+                <label>確認密碼</label>
+                <input id="reg-password2" type="password" class="form-control" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">註冊</button>
+            </form>
+            <div class="auth-footer">
+              已有帳號？<button class="link-btn" onclick="navigate('login')">登入</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
-      const loadingEl = appendBotMessage('ai', '正在思考你的問題...');
-      loadingEl.classList.add('animate-pulse-soft');
+    function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById("reg-username").value.trim();
+      const studentId = document.getElementById("reg-student-id").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value;
+      const password2 = document.getElementById("reg-password2").value;
 
-      const user = getActiveUser();
-      const enrolledSummary = user && user.enrolledCodes.length > 0
-        ? `學生目前已選課程：${user.enrolledCodes.join(', ')}（共 ${getTotalCredits(user)}/${CREDIT_LIMIT} 學分）。`
-        : '學生目前尚未加選任何課程（0/18 學分）。';
+      if (password.length < 8) return showAlert("密碼長度必須至少 8 個字元。", "error");
+      if (/^\d+$/.test(password)) return showAlert("密碼不能全部都是數字。", "error");
+      if (password !== password2) return showAlert("兩次輸入的密碼不一致。", "error");
 
-      const courseListText = BASE_COURSES.map(c => `${c.code} ${c.title}（${c.dept}, ${c.credits}學分, ${c.day} ${c.timeStr}, ${c.teacher}）`).join('\n');
+      const users = loadUsers();
+      if (users.some(u => u.username === username)) {
+        return showAlert("此帳號已經被註冊過了。", "error");
+      }
 
-      const systemPrompt = "你是「北商 AI 助教」，專門協助國立臺北商業大學 (NTUB) 學生選課與解答疑問的可愛機器人助手。請用親切、簡潔的繁體中文回答（建議 100~220 字）。";
-      const userPrompt = `${enrolledSummary}
-以下是系統可選的 16 門課程清單：
-${courseListText}
+      users.push({ username, studentId, email, password, role: "學生", maxCredits: MAX_CREDITS });
+      saveUsers(users);
+      getUserData(username);
+      showAlert("註冊成功！請使用剛註冊的帳號密碼登入。", "success");
+      navigate("login");
+    }
 
-學生提問：${q}`;
+    function renderForgot(app) {
+      app.innerHTML = `
+        <div class="auth-wrap">
+          <h1 class="page-title">忘記密碼</h1>
+          <p class="page-sub">請輸入註冊時填寫的 Email，我們會寄送密碼重設連結給您。</p>
+          <div class="card">
+            <form onsubmit="event.preventDefault(); showAlert('已模擬寄送重設連結至您的信箱。','info');">
+              <div class="form-group">
+                <label>電子信箱</label>
+                <input type="email" class="form-control" required />
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button type="submit" class="btn btn-primary">寄送重設信</button>
+                <button type="button" class="btn btn-outline" onclick="navigate('login')">返回登入</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
 
-      try {
-        const reply = await callGeminiAPI(userPrompt, systemPrompt);
-        loadingEl.remove();
-        appendBotMessage('ai', reply);
-      } catch (err) {
-        loadingEl.remove();
-        appendBotMessage('ai', '不好意思，剛剛連線有點問題，請再問我一次！');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '送出';
+    function calcCredits(data) {
+      return data.enrolled.reduce((sum, code) => {
+        const c = COURSES.find(x => x.code === code);
+        return sum + (c ? c.credits : 0);
+      }, 0);
+    }
+
+    function findConflict(data, course) {
+      for (const code of data.enrolled) {
+        if (code === course.code) continue;
+        const other = COURSES.find(x => x.code === code);
+        if (other && other.day === course.day && Math.max(other.start, course.start) < Math.min(other.end, course.end)) {
+          return other;
+        }
+      }
+      return null;
+    }
+
+    function renderCourses(app) {
+      const user = getCurrentUser();
+      const data = getUserData(user.username);
+      const totalCredits = calcCredits(data);
+      const depts = [...new Set(COURSES.map(c => c.dept))];
+
+      app.innerHTML = `
+        <h1 class="page-title">可選課程</h1>
+        <p class="page-sub">共 ${COURSES.length} 門課程 · 已選 ${totalCredits}/${MAX_CREDITS} 學分</p>
+        <div class="card" style="margin-bottom:16px;padding:16px;">
+          <div class="filter-bar">
+            <div class="form-group" style="margin:0;">
+              <label>學期</label>
+              <select class="form-control"><option>115-1（開放選課）</option></select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>關鍵字</label>
+              <input id="filter-kw" type="text" class="form-control" oninput="updateCourseTable()" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>系所</label>
+              <select id="filter-dept" class="form-control" onchange="updateCourseTable()">
+                <option value="">全部系所</option>
+                ${depts.map(d => `<option value="${d}">${d}</option>`).join("")}
+              </select>
+            </div>
+            <button class="btn btn-outline" onclick="document.getElementById('filter-kw').value='';document.getElementById('filter-dept').value='';updateCourseTable();">清除</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>課程</th>
+                <th>學分</th>
+                <th>教師</th>
+                <th>時段 / 地點</th>
+                <th>人數</th>
+                <th style="width:150px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="course-tbody"></tbody>
+          </table>
+        </div>
+      `;
+      updateCourseTable();
+    }
+
+    function updateCourseTable() {
+      const user = getCurrentUser();
+      const data = getUserData(user.username);
+      const totalCredits = calcCredits(data);
+      const kw = (document.getElementById("filter-kw")?.value || "").trim().toLowerCase();
+      const dept = document.getElementById("filter-dept")?.value || "";
+
+      const list = COURSES.filter(c => {
+        const matchDept = !dept || c.dept === dept;
+        const matchKw = !kw || `${c.code} ${c.name} ${c.teacher} ${c.desc}`.toLowerCase().includes(kw);
+        return matchDept && matchKw;
+      });
+
+      const tbody = document.getElementById("course-tbody");
+      tbody.innerHTML = list.map(c => {
+        const isEnrolled = data.enrolled.includes(c.code);
+        const isWait = data.waitlisted.includes(c.code);
+        const conflict = findConflict(data, c);
+        const overCredit = !isEnrolled && totalCredits + c.credits > MAX_CREDITS;
+        const isFull = c.enrolled >= c.capacity;
+
+        let actionHtml = "";
+        if (isEnrolled) {
+          actionHtml = `<span class="badge badge-green">已選</span><div style="margin-top:6px;"><button class="link-btn" style="color:#dc2626;font-size:12px;" onclick="dropCourse('${c.code}')">退選</button></div>`;
+        } else if (isWait) {
+          actionHtml = `<span class="badge badge-yellow">候補中</span><div style="margin-top:6px;"><button class="link-btn" style="color:#dc2626;font-size:12px;" onclick="dropCourse('${c.code}')">取消候補</button></div>`;
+        } else if (conflict) {
+          actionHtml = `<button class="btn btn-outline" style="width:100%;" disabled>時段衝堂</button><div class="status-note">與 ${conflict.code} ${conflict.name} 衝堂</div>`;
+        } else if (overCredit) {
+          actionHtml = `<button class="btn btn-outline" style="width:100%;" disabled>超過上限</button><div class="status-note">加選後 ${totalCredits + c.credits}/${MAX_CREDITS} 學分</div>`;
+        } else if (isFull) {
+          actionHtml = `<button class="btn btn-warning" style="width:100%;" onclick="enrollCourse('${c.code}', true)">候補</button><div style="font-size:11.5px;color:#6b7280;margin-top:4px;">名額已滿，將列入候補</div>`;
+        } else {
+          actionHtml = `<button class="btn btn-primary" style="width:100%;" onclick="enrollCourse('${c.code}', false)">加選</button>`;
+        }
+
+        return `
+          <tr>
+            <td>
+              <div class="course-title">${c.code} ${c.name}</div>
+              <div class="course-desc">${c.desc}</div>
+              <button class="btn-ai" onclick="openCourseAI('${c.code}')">✨ AI 介紹課程</button>
+            </td>
+            <td>${c.credits}</td>
+            <td>${c.teacher}</td>
+            <td>
+              <div><span class="time-pill">${c.day}</span>${c.timeText}</div>
+              <div class="room-text">${c.room}</div>
+            </td>
+            <td>
+              ${c.enrolled}/${c.capacity}
+              ${c.waitlist > 0 ? `<div style="font-size:11.5px;color:#6b7280;">候補 ${c.waitlist}</div>` : ""}
+            </td>
+            <td>${actionHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function enrollCourse(code, asWaitlist) {
+      const user = getCurrentUser();
+      const data = getUserData(user.username);
+      const course = COURSES.find(c => c.code === code);
+      if (!course) return;
+
+      if (asWaitlist) {
+        data.waitlisted.push(code);
+        data.history.unshift({ term: "115-1", code, name: course.name, credits: course.credits, teacher: course.teacher, status: "候補中", addedAt: nowStr(), changedAt: "-" });
+        data.notifications.unshift({ time: nowStr(), text: `已將「${course.code} ${course.name}」加入候補名單。` });
+        showAlert(`已將 ${course.code} ${course.name} 列入候補。`, "info");
+      } else {
+        data.enrolled.push(code);
+        data.history.unshift({ term: "115-1", code, name: course.name, credits: course.credits, teacher: course.teacher, status: "修課中", addedAt: nowStr(), changedAt: "-" });
+        data.notifications.unshift({ time: nowStr(), text: `加選成功：「${course.code} ${course.name}」。` });
+        showAlert(`加選成功！已加入 ${course.code} ${course.name}。`, "success");
+      }
+      saveUserData(user.username, data);
+      renderCourses(document.getElementById("app"));
+    }
+
+    function dropCourse(code) {
+      const user = getCurrentUser();
+      const data = getUserData(user.username);
+      const course = COURSES.find(c => c.code === code);
+      data.enrolled = data.enrolled.filter(x => x !== code);
+      data.waitlisted = data.waitlisted.filter(x => x !== code);
+      const record = data.history.find(h => h.code === code && (h.status === "修課中" || h.status === "候補中"));
+      if (record) {
+        record.status = "已退選";
+        record.changedAt = nowStr();
+      }
+      data.notifications.unshift({ time: nowStr(), text: `已退選：「${course.code} ${course.name}」。` });
+      saveUserData(user.username, data);
+      showAlert(`已退選 ${course.code} ${course.name}。`, "info");
+      renderPage();
+    }
+
+    function renderTimetable(app) {
+      const user = getCurrentUser();
+      const data = getUserData(user.username);
+      const totalCredits = calcCredits(data);
+
+      const rowsHtml = SLOTS.map(slot => {
+        const cols = DAYS.map(day => {
+          const hit = data.enrolled.map(code => COURSES.find(c => c.code === code))
+            .find(c => c && c.day === day && Math.max(c.start, slot.start) < Math.min(c.end, slot.end));
+          if (!hit) return `<td></td>`;
+          return `
+            <td>
+              <div class="course-cell">
+                <strong>${hit.code} ${hit.name}</strong>
+                <div>${hit.teacher} · ${hit.room}</div>
+                <div class="cell-actions">
+                  <button class="link-btn" style="font-size:11px;" onclick="openCourseAI('${hit.code}')">✨ AI介紹</button>
+                  <button class="link-btn" style="font-size:11px;color:#dc2626;" onclick="dropCourse('${hit.code}')">退選</button>
+                </div>
+              </div>
+            </td>
+          `;
+        }).join("");
+        return `<tr><td class="slot-col">${slot.label}</td>${cols}</tr>`;
+      }).join("");
+
+      app.innerHTML = `
+        <h1 class="page-title">我的課表</h1>
+        <p class="page-sub">目前修課 ${data.enrolled.length} 門 · 已選 ${totalCredits}/${MAX_CREDITS} 學分</p>
+        <div class="table-wrap">
+          <table class="timetable-grid">
+            <thead>
+              <tr>
+                <th>時段</th>
+                ${DAYS.map(d => `<th>${d}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderHistory(app) {
+      const user = getCurrentUser();
+      const data = getUserData(user.username);
+      app.innerHTML = `
+        <h1 class="page-title">加退選紀錄</h1>
+        <p class="page-sub">目前修課 ${data.enrolled.length} 門，候補中 ${data.waitlisted.length} 門。退選後仍可重新加選同一門課。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>學期</th>
+                <th>課程</th>
+                <th>學分</th>
+                <th>教師</th>
+                <th>狀態</th>
+                <th>加選 / 候補時間</th>
+                <th>退選 / 變更時間</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.history.length === 0
+                ? `<tr><td colspan="7" style="text-align:center;color:#6b7280;padding:24px;">目前尚無任何加退選紀錄。</td></tr>`
+                : data.history.map(h => `
+                  <tr>
+                    <td>${h.term}</td>
+                    <td>${h.code} ${h.name}</td>
+                    <td>${h.credits}</td>
+                    <td>${h.teacher}</td>
+                    <td><span class="badge ${h.status === "修課中" ? "badge-green" : h.status === "候補中" ? "badge-yellow" : "badge-gray"}">${h.status}</span></td>
+                    <td>${h.addedAt}</td>
+                    <td>${h.changedAt}</td>
+                  </tr>
+                `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderNotifications(app) {
+      const user = getCurrentUser();
+      const data = getUserData(user.username);
+      app.innerHTML = `
+        <h1 class="page-title">通知</h1>
+        <p class="page-sub">系統選課異動通知紀錄。</p>
+        <div class="card">
+          ${data.notifications.length === 0
+            ? `<div style="color:#6b7280;">目前沒有新通知。</div>`
+            : data.notifications.map(n => `
+              <div style="padding:10px 0;border-bottom:1px solid #e5e7eb;font-size:14px;">
+                <div style="font-size:12px;color:#6b7280;">${n.time}</div>
+                <div>${n.text}</div>
+              </div>
+            `).join("")}
+        </div>
+      `;
+    }
+
+    function renderProfile(app) {
+      const user = getCurrentUser();
+      app.innerHTML = `
+        <h1 class="page-title">個人資料</h1>
+        <div class="profile-grid">
+          <div class="card">
+            <div class="info-row"><div class="info-label">帳號</div><div>${user.username}</div></div>
+            <div class="info-row"><div class="info-label">學號</div><div>${user.studentId}</div></div>
+            <div class="info-row"><div class="info-label">角色</div><div>${user.role}</div></div>
+            <div class="info-row"><div class="info-label">學分上限</div><div>${MAX_CREDITS}</div></div>
+            <div class="info-row" style="border-bottom:none;"><div class="info-label">Email</div><div>${user.email}</div></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;color:#1a365d;">更新資料</h3>
+            <form onsubmit="handleUpdateProfile(event)">
+              <div class="form-group">
+                <label>學號</label>
+                <input id="prof-student-id" type="text" class="form-control" value="${user.studentId}" required />
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input id="prof-email" type="email" class="form-control" value="${user.email}" required />
+              </div>
+              <button type="submit" class="btn btn-primary">儲存</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleUpdateProfile(e) {
+      e.preventDefault();
+      const studentId = document.getElementById("prof-student-id").value.trim();
+      const email = document.getElementById("prof-email").value.trim();
+      const users = loadUsers();
+      const idx = users.findIndex(u => u.username === getSession());
+      if (idx >= 0) {
+        users[idx].studentId = studentId;
+        users[idx].email = email;
+        saveUsers(users);
+        showAlert("個人資料已更新。", "success");
+        renderNav();
+        renderProfile(document.getElementById("app"));
       }
     }
 
-    // 啟動頁面渲染
-    render();
+    /* 課程 AI 介紹 */
+    function openCourseAI(code) {
+      const c = COURSES.find(x => x.code === code);
+      if (!c) return;
+      activeCourseForAI = c;
+      document.getElementById("ai-modal-title").textContent = `✨ AI 課程介紹：${c.code} ${c.name}`;
+      document.getElementById("ai-modal-body").innerHTML = `
+        <div style="margin-bottom:10px;">
+          <span class="badge badge-gray">${c.dept}</span>
+          <span class="badge badge-green">${c.credits} 學分</span>
+          <span class="time-pill">${c.day} ${c.timeText}</span>
+        </div>
+        <p><strong>授課教師：</strong>${c.teacher}（${c.room}）</p>
+        <p><strong>核心內容：</strong>${c.desc}</p>
+        <p><strong>AI 修課建議：</strong>${c.aiTip}</p>
+        <div id="ai-course-followup" style="margin-top:12px;"></div>
+      `;
+      document.getElementById("ai-modal-input").value = "";
+      document.getElementById("ai-modal").classList.add("open");
+    }
+
+    function closeCourseAI() {
+      document.getElementById("ai-modal").classList.remove("open");
+    }
+
+    function askCourseAI() {
+      const input = document.getElementById("ai-modal-input");
+      const q = input.value.trim();
+      if (!q || !activeCourseForAI) return;
+      input.value = "";
+      const c = activeCourseForAI;
+      let reply = `關於「${c.name}」：這是一門 ${c.credits} 學分的${c.dept}課程，由 ${c.teacher} 授課。${c.aiTip}`;
+      if (q.includes("衝堂") || q.includes("時間")) {
+        reply = `「${c.name}」的上課時間是 ${c.day} ${c.timeText}，地點在 ${c.room}。系統在加選時會自動幫你檢查有沒有跟已選課程衝堂！`;
+      } else if (q.includes("推薦") || q.includes("難")) {
+        reply = `${c.name} 的核心重點在於：${c.desc} 建議：${c.aiTip}`;
+      }
+      const box = document.getElementById("ai-course-followup");
+      box.innerHTML += `<div style="background:#f1f5f9;padding:8px 10px;border-radius:8px;margin-top:6px;"><strong>你：</strong>${q}</div>
+                        <div style="background:#eef2ff;padding:8px 10px;border-radius:8px;margin-top:6px;"><strong>AI 助教：</strong>${reply}</div>`;
+    }
+
+    /* 右下角懸浮 AI 機器人 */
+    function toggleBot() {
+      document.getElementById("ai-chat-panel").classList.toggle("open");
+    }
+
+    function sendBotMsg() {
+      const input = document.getElementById("ai-bot-input");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+
+      const box = document.getElementById("ai-chat-messages");
+      box.innerHTML += `<div class="msg msg-user">${text}</div>`;
+
+      const user = getCurrentUser();
+      let reply = "你可以問我關於「學分上限」、「怎麼註冊」、「衝堂怎麼辦」或「推薦課程」喔！";
+      if (text.includes("學分")) {
+        if (user) {
+          const credits = calcCredits(getUserData(user.username));
+          reply = `本學期學分上限為 ${MAX_CREDITS} 學分，你目前已經選了 ${credits} 學分，還可以再選 ${Math.max(0, MAX_CREDITS - credits)} 學分。`;
+        } else {
+          reply = `本學期學分上限為 ${MAX_CREDITS} 學分，登入後我可以幫你即時計算剩餘學分！`;
+        }
+      } else if (text.includes("衝堂")) {
+        reply = "如果你選的課程跟已選課表時段重疊，系統會自動把按鈕鎖定並標記「時段衝堂」，提醒你衝堂的是哪一門課。";
+      } else if (text.includes("推薦")) {
+        reply = "如果你是零基礎想培養實用技能，推薦「IM101 程式設計（一）」或「BA102 行銷管理」；想加強語言可以選「LA101 商用英文」或「LA102 日文（一）」。";
+      } else if (text.includes("註冊") || text.includes("登入")) {
+        reply = "請先點右上角的「註冊」建立帳號，填完學號與密碼送出後，再用剛註冊的帳號密碼登入就可以開始選課囉！";
+      } else if (text.includes("候補")) {
+        reply = "當課程人數已滿時（例如 BA101 管理學、IM101 程式設計），按鈕會顯示黃色框的「候補」，點擊後會列入候補清單並記錄在「加退選紀錄」中。";
+      }
+
+      setTimeout(() => {
+        box.innerHTML += `<div class="msg msg-bot">${reply}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 200);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    renderNav();
+    renderPage();
   </script>
 </body>
 </html>
